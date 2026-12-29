@@ -6,24 +6,31 @@ A portable set of rules, skills, agents and checks for building production softw
 You talk to one agent, the orchestrator. It gives each request the lightest lane that is safe.
 
 ```mermaid
+%%{init: {"flowchart": {"rankSpacing": 30}}}%%
 flowchart LR
-    A[You ask the orchestrator] --> T["<b>Visual tweak</b><br/>Font, colour, spacing, animation timing<br/>Orchestrator edits"]
-    A --> U["<b>Chore</b><br/>Search, renames, typos<br/>Runner"]
-    A --> W["<b>Small change</b><br/>A clear, contained fix<br/>Worker, then tester"]
-    A --> S["<b>Full</b><br/>Features, unclear or high risk<br/>Architect plans"]
-    S -->|you approve| B[Build]
+    A[Request] --> P[Plan]
+    P -->|approve| B[Build]
     B --> V[Verify]
-    V -->|fails| F[Fix]
-    F --> V
-    V -->|passes| G[Agent review]
-    G -->|blocking issue| F
-    T & U & W & G --> R{You review}
-    R -->|approved| M[Commit and merge]
+    V --> G[Agent review]
+    G --> R[Your review]
+    V <-->|fail| F[Fix]
 ```
 
-In the full lane, a worker builds one task at a time and the tester verifies it. When every task passes, the reviewer checks the whole change once. In any lane, a failed check goes back to be fixed. After three failed attempts, work stops and you get a report. If you ask for changes, only those points are revised.
+The chart shows the full path. Smaller jobs skip the plan and the agent review. The orchestrator picks one of four lanes:
 
-In the full lane you approve the spec and plan together, once. In every lane you review before anything is merged. A script compares each change with a list of sensitive areas and moves it to the full lane if it belongs there.
+- **Visual tweak:** font, colour, spacing or animation timing. The orchestrator edits it.
+- **Chore:** search, renames and typos. The runner does it.
+- **Small change:** a clear, contained fix. A worker makes it and the tester verifies it.
+- **Full:** features, unclear requests and anything high risk. It takes every step in the chart.
+
+Good to know:
+
+- If the agent review finds a blocking issue, the work goes back to fix and is verified again.
+- You approve the plan once. Tasks are then built and verified one at a time, and the agent review happens once at the end.
+- After three failed attempts, work stops and you get a report.
+- If you ask for changes, only those points are revised.
+- Nothing is merged before your review.
+- A script moves a change to the full lane if it touches a sensitive area, such as payments or sign-in.
 
 ## Set up
 
