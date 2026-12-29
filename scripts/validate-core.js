@@ -23,14 +23,27 @@ const skills = fs.readdirSync(path.join(ROOT, 'skills'));
 const agents = list('agents').map((f) => path.basename(f, '.md'));
 const commands = fs.readdirSync(path.join(ROOT, 'commands'));
 
-// The roster the plan agreed on, with the model for each role.
-const MODELS = { orchestrator: 'sonnet', architect: 'opus', frontend: 'sonnet', backend: 'sonnet', tester: 'sonnet', reviewer: 'sonnet', runner: 'haiku', 'security-auditor': 'opus', 'accessibility-auditor': 'sonnet', 'performance-auditor': 'sonnet' };
+// The roster the plan agreed on, with the model and effort level for each role.
+const ROSTER = {
+  orchestrator: 'sonnet medium',
+  architect: 'opus medium',
+  frontend: 'sonnet medium',
+  backend: 'sonnet medium',
+  tester: 'sonnet medium',
+  reviewer: 'sonnet high',
+  runner: 'haiku low',
+  'security-auditor': 'opus high',
+  'accessibility-auditor': 'sonnet medium',
+  'performance-auditor': 'sonnet medium',
+};
 check(skills.length === 26, `expected 26 skills, found ${skills.length}`);
-check(agents.sort().join() === Object.keys(MODELS).sort().join(), `agents do not match the plan: ${agents.join(', ')}`);
-for (const [name, model] of Object.entries(MODELS)) {
+check(agents.sort().join() === Object.keys(ROSTER).sort().join(), `agents do not match the plan: ${agents.join(', ')}`);
+for (const [name, setup] of Object.entries(ROSTER)) {
+  const [model, effort] = setup.split(' ');
   if (!agents.includes(name)) continue;
   const text = read(`agents/${name}.md`);
   check(new RegExp(`^model: ${model}$`, 'm').test(text), `agents/${name}.md should use ${model}`);
+  check(new RegExp(`^effort: ${effort}$`, 'm').test(text), `agents/${name}.md should use ${effort} effort`);
   // Read-only agents must not be handed write tools, and only the main session starts agents.
   if (['reviewer', 'security-auditor'].includes(name)) check(!/^tools:.*\b(Edit|Write|Agent)\b/m.test(text) && /^tools:/m.test(text), `agents/${name}.md must list read-only tools`);
   if (/^(accessibility|performance)-auditor$/.test(name)) check(/^disallowedTools:.*Edit.*Write/m.test(text), `agents/${name}.md must refuse Edit and Write`);

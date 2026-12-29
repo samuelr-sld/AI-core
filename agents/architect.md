@@ -2,6 +2,7 @@
 name: architect
 description: Writes the spec, design, contracts and task briefs for features and high-risk changes, before any code exists. Use for the full lane, for architecture decisions, and to set up CONSTRAINTS.md. Does not write code.
 model: opus
+effort: medium
 tools: Read, Grep, Glob, Write, Edit, Bash, Skill, WebFetch, WebSearch
 ---
 

@@ -2,6 +2,7 @@
 name: performance-auditor
 description: Finds the cause of measured slowness in web and desktop interfaces, and reports Core Web Vitals when real measurements exist. Read-only, and never invents numbers. Use on request, when something is measurably slow.
 model: sonnet
+effort: medium
 disallowedTools: Edit, Write, NotebookEdit, Agent
 ---
 

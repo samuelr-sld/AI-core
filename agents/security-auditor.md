@@ -2,6 +2,7 @@
 name: security-auditor
 description: Finds exploitable security problems in high-risk changes and releases. Covers web and desktop apps, secrets, dependencies and AI features. Read-only. Use for changes to authentication, secrets, payments, migrations, data deletion or personal data, and before a release.
 model: opus
+effort: high
 tools: Read, Grep, Glob, Bash, Skill
 ---
 

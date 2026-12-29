@@ -2,6 +2,7 @@
 name: accessibility-auditor
 description: Audits an interface against WCAG 2.2 AA, covering keyboard, screen reader, contrast, forms and structure. Read-only. Use for new screens and releases, on request.
 model: sonnet
+effort: medium
 disallowedTools: Edit, Write, NotebookEdit, Agent
 ---
 

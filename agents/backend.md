@@ -2,6 +2,7 @@
 name: backend
 description: Builds and changes APIs, app logic, data, process messages, scripts and pipelines, with their tests, from a brief.
 model: sonnet
+effort: medium
 disallowedTools: Agent
 ---
 

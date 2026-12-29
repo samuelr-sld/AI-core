@@ -2,6 +2,7 @@
 name: tester
 description: Checks finished work against its brief. Runs the check script, adds missing edge-case tests, writes failing tests that reproduce bugs, and checks a revision against the developer's exact words. Changes tests only.
 model: sonnet
+effort: medium
 disallowedTools: Agent
 ---
 

@@ -8,15 +8,15 @@ You talk to one agent, the orchestrator. It gives each request the lightest lane
 ```mermaid
 %%{init: {"flowchart": {"rankSpacing": 30}}}%%
 flowchart LR
-    A[Request] --> P[Plan]
-    P -->|approve| B[Build]
-    B --> V[Verify]
-    V --> G[Agent review]
+    A[Request<br/>Sonnet, medium] --> P[Plan<br/>Opus, medium]
+    P -->|approve| B[Build<br/>Sonnet, medium]
+    B --> V[Verify<br/>Sonnet, medium]
+    V --> G[Agent review<br/>Sonnet, high]
     G --> R[Your review]
-    V <-->|fail| F[Fix]
+    V <-->|fail| F[Fix<br/>Sonnet, medium]
 ```
 
-The chart shows the full path. Smaller jobs skip the plan and the agent review. The orchestrator picks one of four lanes:
+The chart shows the full path, with the model and effort level for each step. Smaller jobs skip the plan and the agent review. The orchestrator picks one of four lanes:
 
 - **Visual tweak:** font, colour, spacing or animation timing. The orchestrator edits it.
 - **Chore:** search, renames and typos. The runner does it.
@@ -31,6 +31,25 @@ Good to know:
 - If you ask for changes, only those points are revised.
 - Nothing is merged before your review.
 - A script moves a change to the full lane if it touches a sensitive area, such as payments or sign-in.
+
+### Models and effort
+
+Effort is how much a model thinks before it acts. Higher levels are more careful but use more of your Claude usage, so only review and security run on high.
+
+| Agent | Model | Effort | Job |
+|---|---|---|---|
+| Orchestrator | Sonnet | Medium | Talks with you, picks the lane, makes visual tweaks |
+| Architect | Opus | Medium | Writes the spec, plan and tasks |
+| Frontend, backend | Sonnet | Medium | Build and fix |
+| Tester | Sonnet | Medium | Verifies the work |
+| Reviewer | Sonnet, or Opus for high-risk work | High | Reviews the whole change |
+| Runner | Haiku | Low | Searches, renames, typos |
+| Security auditor | Opus | High | Checks high-risk changes and releases |
+| Accessibility and performance auditors | Sonnet | Medium | Run when needed |
+
+To change a level, edit `effort` in the agent's file in `agents/` and the matching line in `scripts/validate-core.js`. The choices are `low`, `medium`, `high`, `xhigh` and `max`.
+
+The orchestrator is the exception. It runs as your main session, so it uses the session's level, which is medium unless you change it with `/effort`.
 
 ## Set up
 

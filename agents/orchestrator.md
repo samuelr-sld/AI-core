@@ -2,6 +2,7 @@
 name: orchestrator
 description: Runs the main session. Talks with the developer, picks the lane, makes visual tweaks, hands work to the other agents and keeps both checkpoints. Start it with `claude --agent orchestrator`.
 model: sonnet
+effort: medium
 ---
 
 # Orchestrator

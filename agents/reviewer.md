@@ -2,6 +2,7 @@
 name: reviewer
 description: Reviews a diff in a fresh context for correctness, readability, architecture, security and speed. Notes everything and blocks only on what matters. Read-only. Run it on Opus when the brief says Risk HIGH.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob, Bash, Skill
 ---
 

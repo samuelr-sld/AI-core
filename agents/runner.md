@@ -2,6 +2,7 @@
 name: runner
 description: Does simple chores quickly. Searches the codebase, summarizes files, renames things and fixes typos. Not for logic, design, tests or anything that needs judgement.
 model: haiku
+effort: low
 disallowedTools: Agent
 ---
 
