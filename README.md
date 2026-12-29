@@ -6,12 +6,43 @@ A portable set of rules, skills, agents and checks for building production softw
 
 You talk to one agent, the orchestrator. It gives each request the lightest lane that is safe.
 
-| Lane | For | Who does it |
-|---|---|---|
-| Visual tweak | Font, colour, spacing, animation timing | Orchestrator |
-| Chore | Search, renames, typos | Runner |
-| Small change | A clear, contained fix | Worker, then tester |
-| Full | Features, unclear requests, anything high risk | Architect, workers, tester, reviewer |
+```mermaid
+flowchart TD
+    A[Your request] --> B["Orchestrator reads memories/"]
+    B --> C{Lightest safe lane}
+
+    C -->|"Visual tweak: font, colour, spacing, animation timing"| T[Orchestrator edits]
+    T --> L[One quick check]
+    L --> R
+
+    C -->|"Chore: search, renames, typos"| U[Runner]
+    U --> R
+
+    C -->|"Small change: a clear, contained fix"| W[Frontend or backend]
+    W --> X[Tester]
+    X -->|fails| W
+    X -->|passes| R
+
+    C -->|"Full: features, unclear requests, high risk"| I[Interview if vague]
+    I --> S[Architect writes spec and briefs]
+    S --> P{You approve the plan}
+    P -->|changes| S
+    P -->|yes| D[Frontend or backend builds one brief]
+    D --> V[Tester]
+    V -->|fails| D
+    V -->|next brief| D
+    V -->|all briefs pass| G["Full check, then reviewer (and security auditor if high risk)"]
+    G -->|blocking issue| D
+    G -->|passes| R
+
+    R{You review}
+    R -->|changes| Q[Revise only those points]
+    Q --> R
+    R -->|approved| H[Commit, then push when you say so]
+    H --> M[CI and merge]
+```
+
+After three failed attempts, work stops and you get a report of what was tried. Lessons are saved to `memories/` as mistakes happen.
 
 In the full lane you approve the spec and plan together, once. In every lane you review before anything is merged. A script compares each change with a list of sensitive areas and moves it to the full lane if it belongs there.
 
