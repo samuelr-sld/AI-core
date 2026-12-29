@@ -1,0 +1,5 @@
+#!/bin/sh
+# The developer is the only author.
+ps=powershell; command -v pwsh >/dev/null 2>&1 && ps=pwsh
+root=$(git rev-parse --show-toplevel) || exit 1
+exec $ps -NoProfile -ExecutionPolicy Bypass -File "$root/.ai-core/scripts/authorship.ps1" -MessageFile "$1"

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Staged files only. The full check set runs once before merge, not on every commit.
+ps=powershell; command -v pwsh >/dev/null 2>&1 && ps=pwsh
+root=$(git rev-parse --show-toplevel) || exit 1
+$ps -NoProfile -ExecutionPolicy Bypass -File "$root/.ai-core/scripts/secret-scan.ps1" -Staged || exit 1
+$ps -NoProfile -ExecutionPolicy Bypass -File "$root/.ai-core/scripts/house-style.ps1" -Staged || exit 1

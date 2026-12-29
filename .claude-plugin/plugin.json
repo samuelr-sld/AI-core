@@ -1,0 +1,8 @@
+{
+  "name": "ai-core",
+  "version": "0.1.0",
+  "description": "Rules, skills, agents and checks for building software with Claude Code. Install with scripts/install.ps1. This manifest only lets the plugin evals run.",
+  "author": { "name": "samuelr-sld" },
+  "skills": ["./skills", "./commands"],
+  "experimental": { "evals": "evals/plugin" }
+}

@@ -1,0 +1,39 @@
+# The backstop for everything local. Turn on branch protection for main and require this job.
+name: Checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # the checks compare with the target branch
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Install packages
+        if: hashFiles('package-lock.json') != ''
+        run: npm ci
+
+      - name: Authorship
+        shell: pwsh
+        env:
+          PR_TEXT: ${{ format('{0}{1}{2}', github.event.pull_request.title, fromJSON('"\n"'), github.event.pull_request.body) }}
+        run: ./.ai-core/scripts/authorship.ps1 -Base "origin/$env:GITHUB_BASE_REF" -TextEnv PR_TEXT
+
+      - name: Lane, house style, floor, secrets, lint, types, tests and build
+        shell: pwsh
+        run: ./.ai-core/scripts/check.ps1 -Stage full -Ci -Base "origin/$env:GITHUB_BASE_REF"
+
+      - name: Package advisories
+        if: hashFiles('package-lock.json') != ''
+        run: npm audit --audit-level=high
