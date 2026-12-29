@@ -11,12 +11,17 @@ flowchart LR
     A --> U["<b>Chore</b><br/>Search, renames, typos<br/>Runner"]
     A --> W["<b>Small change</b><br/>A clear, contained fix<br/>Worker, then tester"]
     A --> S["<b>Full</b><br/>Features, unclear or high risk<br/>Architect plans"]
-    S -->|you approve the plan| D[Workers, tester, reviewer]
-    T & U & W & D --> R{You review}
+    S -->|you approve| B[Build]
+    B --> V[Verify]
+    V -->|fails| F[Fix]
+    F --> V
+    V -->|passes| G[Agent review]
+    G -->|blocking issue| F
+    T & U & W & G --> R{You review}
     R -->|approved| M[Commit and merge]
 ```
 
-If a check fails, the work goes back to be fixed. After three failed attempts it stops and you get a report. If you ask for changes, only those points are revised.
+In the full lane, a worker builds one task at a time and the tester verifies it. When every task passes, the reviewer checks the whole change once. In any lane, a failed check goes back to be fixed. After three failed attempts, work stops and you get a report. If you ask for changes, only those points are revised.
 
 In the full lane you approve the spec and plan together, once. In every lane you review before anything is merged. A script compares each change with a list of sensitive areas and moves it to the full lane if it belongs there.
 
@@ -41,6 +46,27 @@ claude --agent orchestrator
 
 After installing, the guard applies to every Claude Code session on the machine. It asks before pushes and destructive commands, and refuses pushes to main. The limits on which files an agent may edit apply only to this core's agents.
 
+## Commands
+
+You do not need commands for everyday work. Describe what you want, and the orchestrator picks the steps. Use a command when you want to start a certain step yourself.
+
+They all start with `core-`, so they do not clash with commands from Claude Code or other plugins.
+
+| Command | What it does | When to use it |
+|---|---|---|
+| `/core-spec <what to build>` | Writes the spec, the plan and the tasks, then asks for your approval | Starting a feature |
+| `/core-plan` | Splits a draft spec into ordered tasks, then asks for your approval | You already have a draft spec, or want a new plan |
+| `/core-build` | Builds and tests the next approved task. `/core-build auto` does all the remaining tasks, then the agent review | After approving a plan |
+| `/core-test` | Tests the current change, or writes a failing test that shows a bug | You found a bug, or want more testing |
+| `/core-review` | Reviews the current change and blocks only on what matters | Before you merge |
+| `/core-simplify` | Makes working code easier to read without changing what it does | The code works but is hard to follow |
+| `/core-ship` | Checks a release for quality, security and test gaps, then recommends go or no-go. It never publishes anything | Before a release |
+| `/core-constraints` | Sets up the project's quality bar in `CONSTRAINTS.md` | Starting a project, or changing its standards |
+| `/core-a11y` | Checks a screen for accessibility problems | After building a new screen |
+| `/core-webperf` | Finds the cause of a slow screen | Something is measurably slow |
+
+For a new feature, the usual order is `/core-spec`, then `/core-build auto`. You only need `/core-plan` if the spec was written separately.
+
 ## What is inside
 
 | Folder | Holds |
@@ -48,7 +74,7 @@ After installing, the guard applies to every Claude Code session on the machine.
 | `CLAUDE.md` | Rules every agent follows |
 | `agents/` | Orchestrator, architect, frontend, backend, tester, reviewer, runner and three auditors |
 | `skills/` | 26 skills, loaded only when needed |
-| `commands/` | `/core-spec`, `/core-plan`, `/core-build`, `/core-test`, `/core-review`, `/core-simplify`, `/core-ship`, `/core-constraints`, `/core-a11y`, `/core-webperf` |
+| `commands/` | Ten slash commands, explained in [Commands](#commands) |
 | `hooks/` | Guard, end-of-turn check, docs cache |
 | `scripts/` | Lane check, check picker, attempt counter, house style, secrets, authorship, setup |
 | `templates/` | Files for a new project, including commit hooks and CI |
