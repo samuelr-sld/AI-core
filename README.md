@@ -2,8 +2,7 @@
 
 A portable set of rules, skills, agents and checks for building production software with Claude Code. Instructions guide the agents. Scripts, hooks and CI stop them when an instruction is missed.
 
-## How work flows
-
+## AI Core Workflow
 You talk to one agent, the orchestrator. It gives each request the lightest lane that is safe.
 
 ```mermaid
