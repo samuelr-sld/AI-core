@@ -344,6 +344,8 @@ describe('hooks and setup', opts, () => {
     const s = read(); assert.equal(s.hooks.Stop.length, 2); assert.equal(s.hooks.PreToolUse.length, 2); assert.equal(s.attribution.commit, ''); assert.equal(s.theme, 'dark');
     assert.ok(existsSync(join(home, 'skills/interview-me/SKILL.md'))); assert.ok(existsSync(join(home, 'agents/ai-core/orchestrator.md'))); assert.ok(existsSync(join(home, 'skills/core-review/SKILL.md'))); assert.equal(s.permissions.allow.length, 2);
     assert.equal(readFileSync(join(home, 'CLAUDE.md'), 'utf8').match(/ai-core start/g).length, 1);
+    // A default agent that is gone would be left behind.
+    put(home, { 'settings.json': JSON.stringify({ ...s, agent: 'orchestrator' }) });
     const u = await run(home, 'scripts/install.ps1', ['-ClaudeHome', home, '-Uninstall']); assert.equal(u.code, 0, u.out + u.err);
     assert.deepEqual(read(), { ...before, attribution: { commit: '', pr: '' } }); assert.equal(readFileSync(join(home, 'CLAUDE.md'), 'utf8').trim(), '# Personal');
     assert.ok(!existsSync(join(home, 'skills/interview-me'))); assert.ok(existsSync(join(home, 'skills/other/SKILL.md'))); assert.ok(existsSync(join(CORE, 'skills/interview-me/SKILL.md')));

@@ -41,4 +41,5 @@ if (action === 'add') {
   }
   if (!Object.keys(settings.permissions).length) delete settings.permissions;
 }
+if (action === 'remove' && settings.agent === 'orchestrator') delete settings.agent;
 writeFileSync(file, JSON.stringify(settings, null, 2) + '\n');

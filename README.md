@@ -68,6 +68,8 @@ cd C:\work\my-app
 claude --agent orchestrator
 ```
 
+To make plain `claude` start the orchestrator in every project, add `"agent": "orchestrator"` to `~/.claude/settings.json`. `claude --agent claude` then starts normal Claude Code.
+
 `install.ps1 -Uninstall` takes it out again. `new-project.ps1 -Path <project> -Update` refreshes a project's copied scripts.
 
 After installing, the guard applies to every Claude Code session on the machine. It asks before pushes and destructive commands, and refuses pushes to main. The limits on which files an agent may edit apply only to this core's agents.
