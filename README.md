@@ -8,41 +8,16 @@ You talk to one agent, the orchestrator. It gives each request the lightest lane
 
 ```mermaid
 flowchart TD
-    A[Your request] --> B["Orchestrator reads memories/"]
-    B --> C{Lightest safe lane}
-
-    C -->|"Visual tweak: font, colour, spacing, animation timing"| T[Orchestrator edits]
-    T --> L[One quick check]
-    L --> R
-
-    C -->|"Chore: search, renames, typos"| U[Runner]
-    U --> R
-
-    C -->|"Small change: a clear, contained fix"| W[Frontend or backend]
-    W --> X[Tester]
-    X -->|fails| W
-    X -->|passes| R
-
-    C -->|"Full: features, unclear requests, high risk"| I[Interview if vague]
-    I --> S[Architect writes spec and briefs]
-    S --> P{You approve the plan}
-    P -->|changes| S
-    P -->|yes| D[Frontend or backend builds one brief]
-    D --> V[Tester]
-    V -->|fails| D
-    V -->|next brief| D
-    V -->|all briefs pass| G["Full check, then reviewer (and security auditor if high risk)"]
-    G -->|blocking issue| D
-    G -->|passes| R
-
-    R{You review}
-    R -->|changes| Q[Revise only those points]
-    Q --> R
-    R -->|approved| H[Commit, then push when you say so]
-    H --> M[CI and merge]
+    A[You ask the orchestrator] --> T["<b>Visual tweak</b><br/>Font, colour, spacing, animation timing<br/>Orchestrator edits"]
+    A --> U["<b>Chore</b><br/>Search, renames, typos<br/>Runner"]
+    A --> W["<b>Small change</b><br/>A clear, contained fix<br/>Worker, then tester"]
+    A --> S["<b>Full</b><br/>Features, unclear or high risk<br/>Architect plans"]
+    S -->|you approve the plan| D[Workers, tester, reviewer]
+    T & U & W & D --> R{You review}
+    R -->|approved| M[Commit and merge]
 ```
 
-After three failed attempts, work stops and you get a report of what was tried. Lessons are saved to `memories/` as mistakes happen.
+If a check fails, the work goes back to be fixed. After three failed attempts it stops and you get a report. If you ask for changes, only those points are revised.
 
 In the full lane you approve the spec and plan together, once. In every lane you review before anything is merged. A script compares each change with a list of sensitive areas and moves it to the full lane if it belongs there.
 
