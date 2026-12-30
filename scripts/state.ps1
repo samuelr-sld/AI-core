@@ -5,9 +5,10 @@
 #   state.ps1 task    -Task memories/briefs/x-01.md  (next brief, attempts back to zero)
 #   state.ps1 fail    [-Note "what failed"]          (one failed attempt)
 #   state.ps1 reset                                  (attempts back to zero; the guard hook asks first)
+#   state.ps1 ship                                   (allow pushing this branch, its pull request and later CI fixes; the guard hook asks first)
 #   state.ps1 done
 param(
-    [Parameter(Position = 0)][ValidateSet('show', 'start', 'approve', 'task', 'fail', 'reset', 'done')][string]$Action = 'show',
+    [Parameter(Position = 0)][ValidateSet('show', 'start', 'approve', 'task', 'fail', 'reset', 'ship', 'done')][string]$Action = 'show',
     [ValidateSet('', 'tweak', 'chore', 'small', 'full')][string]$Lane = '',
     [ValidateSet('', 'HIGH', 'NORMAL')][string]$Risk = '',
     [string]$Feature, [string]$Spec, [string]$Task, [string]$Note
@@ -24,7 +25,7 @@ function Clear-Line([string]$t) { ($t -replace '[\r\n]+', ' ').Trim() }
 function ConvertTo-RepoPath([string]$p) { ($p -replace '\\', '/') -replace '^\./', '' }
 
 function Save-State {
-    $fields = foreach ($k in 'Lane', 'Risk', 'Feature', 'Spec', 'Task', 'Status', 'Failures', 'FailedOn', 'Base', 'Commit') { "${k}: $($s[$k])".TrimEnd() }
+    $fields = foreach ($k in 'Lane', 'Risk', 'Feature', 'Spec', 'Task', 'Status', 'Failures', 'FailedOn', 'Base', 'Commit', 'Ship') { "${k}: $($s[$k])".TrimEnd() }
     $text = "# State`n`nWritten by scripts/state.ps1. Do not edit by hand.`n`n" + ($fields -join "`n") + "`n`n## Log`n`n"
     if ($s.Log.Count) { $text += (($s.Log | ForEach-Object { "- $_" }) -join "`n") + "`n" }
     Write-Text (Get-StatePath $root) $text
@@ -51,7 +52,7 @@ function Get-BriefProblems([string]$specFile) {
 switch ($Action) {
     'show' {
         if (-not $s.Lane) { Write-Output 'No work in progress.'; exit 0 }
-        foreach ($k in 'Lane', 'Risk', 'Feature', 'Spec', 'Task', 'Status', 'Failures') { if ($s[$k]) { Write-Output "${k}: $($s[$k])" } }
+        foreach ($k in 'Lane', 'Risk', 'Feature', 'Spec', 'Task', 'Status', 'Failures', 'Ship') { if ($s[$k]) { Write-Output "${k}: $($s[$k])" } }
         if ($s.Lane -eq 'full') {
             $why = Get-ApprovalProblem $root $s.Spec $s.Log
             Write-Output $(if ($why) { "Approval: no, $why" } else { 'Approval: yes' })
@@ -62,7 +63,7 @@ switch ($Action) {
         if (-not $Lane -or -not $Feature) { Write-Output 'FAIL state: start needs -Lane and -Feature'; exit 2 }
         $s.Lane = $Lane; $s.Feature = Clear-Line $Feature
         $s.Risk = if ($Risk) { $Risk } else { 'NORMAL' }
-        $s.Spec = ''; $s.Task = ConvertTo-RepoPath $Task; $s.Status = 'in progress'; $s.Failures = '0'; $s.FailedOn = ''
+        $s.Spec = ''; $s.Task = ConvertTo-RepoPath $Task; $s.Status = 'in progress'; $s.Failures = '0'; $s.FailedOn = ''; $s.Ship = ''
         $s.Base = Get-WorkTree $root
         $s.Commit = "$(Invoke-Git -Root $root @('rev-parse', '--verify', 'HEAD'))"
         $s.Log += "$now start $Lane $($s.Risk) $($s.Feature)"
@@ -113,12 +114,22 @@ switch ($Action) {
         Save-State
         Write-Output 'OK state: attempts back to zero'
     }
+    'ship' {
+        $branch = "$(Invoke-Git -Root $root @('branch', '--show-current'))"
+        if (-not $branch -or $branch -in @('main', 'master')) { Write-Output 'FAIL state: ship from a branch, not from main'; exit 1 }
+        if ($s.Status -ne 'in progress') { Write-Output 'FAIL state: no work in progress to ship'; exit 1 }
+        # Fixing CI is a new round, so it gets its own attempts.
+        $s.Ship = $branch; $s.Failures = '0'; $s.FailedOn = ''
+        $s.Log += "$now ship $branch"
+        Save-State
+        Write-Output "OK state: $branch may be pushed, with its pull request and CI fixes, until the work is done"
+    }
     'done' {
         if ($s.Spec) {
             $file = Join-Path $root $s.Spec
             if ((Get-SpecStatus $file) -eq 'approved') { Write-Text $file ([regex]::Replace((Read-Text $file), '(?m)^Status:[ \t]*\w+', 'Status: built')) }
         }
-        $s.Status = 'done'
+        $s.Status = 'done'; $s.Ship = ''
         $s.Log += "$now done $($s.Feature)"
         Save-State
         Write-Output "OK state: $($s.Feature) done"

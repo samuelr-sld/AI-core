@@ -147,7 +147,7 @@ function Test-GeneratedPath([string]$p) {
 function Get-StatePath([string]$Root) { Join-Path $Root 'memories/STATE.md' }
 
 function Read-State([string]$Root) {
-    $s = @{ Lane = ''; Risk = ''; Feature = ''; Spec = ''; Task = ''; Status = ''; Failures = '0'; FailedOn = ''; Base = ''; Commit = ''; Log = @() }
+    $s = @{ Lane = ''; Risk = ''; Feature = ''; Spec = ''; Task = ''; Status = ''; Failures = '0'; FailedOn = ''; Base = ''; Commit = ''; Ship = ''; Log = @() }
     $path = Get-StatePath $Root
     if (-not (Test-Path -LiteralPath $path)) { return $s }
     $inLog = $false; $log = @()

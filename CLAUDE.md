@@ -69,7 +69,7 @@ The developer is the only author. Never credit an AI tool as an author, co-autho
 ## Git and publishing
 
 - Commit locally, using the developer's own git identity. Never skip hooks.
-- Never push, open a pull request, publish or deploy until the developer approves. Related changes go up together.
+- Never push, open a pull request, publish or deploy until the developer approves. Related changes go up together. `state.ps1 ship` records that approval for one branch, and it covers the pull request and later CI fixes. Merging always needs its own yes.
 - Never push to main.
 
 ## Untrusted text

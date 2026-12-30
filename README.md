@@ -28,7 +28,9 @@ Good to know:
 
 - If the agent review finds a blocking issue, the work goes back to fix and is verified again.
 - You approve the plan once. Tasks are then built and verified one at a time, and the agent review happens once at the end.
-- After three failed attempts, work stops and you get a report.
+- Once everything passes on your machine, you approve the push once. The orchestrator opens the pull request and watches GitHub's checks.
+- If a check fails there, the fixer repairs it, everything is tested again, and the fix is pushed to the same branch. What failed is saved as a lesson.
+- After three failed attempts, work stops and you get a report. Failures on GitHub get their own count of three.
 - If you ask for changes, only those points are revised.
 - Nothing is merged before your review.
 - A script moves a change to the full lane if it touches a sensitive area, such as payments or sign-in.
@@ -57,7 +59,7 @@ The orchestrator is the exception. It runs as your main session, so it uses the 
 
 ## Set up
 
-Needs Windows PowerShell 5.1 or later, Git, Node 24 and Claude Code.
+Needs Windows PowerShell 5.1 or later, Git, Node 24 and Claude Code. Opening pull requests and watching checks also needs the GitHub CLI (`gh`), signed in.
 
 ```powershell
 # 1. See what would change in ~/.claude, then install
@@ -76,7 +78,7 @@ To make plain `claude` start the orchestrator in every project, add `"agent": "o
 
 `install.ps1 -Uninstall` takes it out again. `new-project.ps1 -Path <project> -Update` refreshes a project's copied scripts.
 
-After installing, the guard applies to every Claude Code session on the machine. It asks before pushes and destructive commands, and refuses pushes to main. The limits on which files an agent may edit apply only to this core's agents.
+After installing, the guard applies to every Claude Code session on the machine. It asks before pushes, except to a branch you already approved for the current task, and before destructive commands, and refuses pushes to main. The limits on which files an agent may edit apply only to this core's agents.
 
 ## Commands
 

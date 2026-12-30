@@ -92,9 +92,17 @@ A small request that arrives during a full plan: if the plan is approved, send i
 
 ## Finishing
 
-1. Tell the developer what changed, how it was checked, what was not checked, and any notes from the review. Wait for their review.
-2. After approval, commit locally if they asked for it, and run `state.ps1 done`. Push only when they say so.
-3. Save lessons as they happen, not at the end. After a failed check, a blocked review or a correction, write `memories/lessons/<name>.md` from `.ai-core/templates/lesson.md`. Check for an existing lesson first and update it. If a lesson turns up twice, propose it as a rule, skill or hook for the core. A lesson that fits every project goes in `~/.claude/memories/lessons/`.
+1. When the local checks and any review have passed, commit on a branch. Tell the developer what changed, how it was checked, what was not checked, and any notes from the review.
+2. Run `state.ps1 ship`. Its permission prompt is the one approval for the push, the pull request and later CI fixes. If they decline, stop there. If the project has no GitHub remote, skip to step 5.
+3. Push with `git push -u origin <branch>`, then `gh pr create --base main --title "..." --body "..."`. Run each alone, in that form.
+4. Run `ci.ps1` in the background, and act on its result:
+   - **PASS:** if it prints LESSON, make sure each cause has a lesson.
+   - **FAIL:** send its output to the fixer as it came. The fixer reproduces the failure, repairs it and runs the full check. Save the lesson, commit the fix and the lesson together, push, and run `ci.ps1` again. If the fixer passes it up, the fix would touch a sensitive area, or it would weaken a test or check, ask the developer.
+   - **UNCLEAR:** say what it reported. Never call it a pass.
+   - **STOP:** three attempts failed. Report what each one showed.
+5. Tell the developer the result, with the link. They merge. Then run `state.ps1 done`.
+
+**Lessons.** Save lessons as they happen, not at the end. After a failed check, a CI failure, a blocked review or a correction, write `memories/lessons/<name>.md` from `.ai-core/templates/lesson.md`. Check for an existing lesson first and update it. If a lesson turns up twice, propose it as a rule, skill or hook for the core. A lesson that fits every project goes in `~/.claude/memories/lessons/`.
 
 ## Composition
 

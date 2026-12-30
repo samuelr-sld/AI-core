@@ -236,6 +236,74 @@ describe('guard: who may write where', opts, () => {
   });
 });
 
+describe('after the push: approval and CI', opts, () => {
+  const check = (name, conclusion, id = 1) => ({ __typename: 'CheckRun', name, status: conclusion ? 'COMPLETED' : 'IN_PROGRESS', conclusion: conclusion ?? '', detailsUrl: `https://github.com/o/r/actions/runs/7/job/${id}` });
+  // A stand-in for gh: each `pr view` answers with the next list of checks, and the last one repeats.
+  async function watch(dir, views, { log = '', head, wait = '60' } = {}) {
+    const bin = mkdtempSync(join(tmpdir(), 'gh-')); made.push(bin);
+    put(bin, {
+      'data.json': JSON.stringify({ views: views.map((statusCheckRollup) => ({ number: 5, state: 'OPEN', headRefOid: head ?? git(dir, 'rev-parse', 'HEAD'), statusCheckRollup })), log }),
+      'gh.mjs': "import fs from 'node:fs'; const d = new URL('.', import.meta.url); const f = new URL('n', d); const x = JSON.parse(fs.readFileSync(new URL('data.json', d))); if (process.argv[2] === 'run') { console.log(x.log); process.exit(0); } const n = fs.existsSync(f) ? +fs.readFileSync(f, 'utf8') : 0; fs.writeFileSync(f, String(n + 1)); if (!x.views.length) { console.error('no pull requests found'); process.exit(1); } console.log(JSON.stringify(x.views[Math.min(n, x.views.length - 1)]));",
+      'gh.cmd': '@node "%~dp0gh.mjs" %*\r\n', gh: '#!/bin/sh\nexec node "$(dirname "$0")/gh.mjs" "$@"\n',
+    });
+    if (!WIN) chmodSync(join(bin, 'gh'), 0o755);
+    const key = Object.keys(process.env).find((k) => k.toLowerCase() === 'path');
+    return run(dir, 'scripts/ci.ps1', ['-Poll', '0', '-Patience', '2', '-Wait', wait], { extra: { [key]: bin + (WIN ? ';' : ':') + process.env[key] } });
+  }
+  const shipped = async (lane = 'small') => { const dir = project(); await start(dir, lane); const r = await state(dir, 'ship'); assert.equal(r.code, 0, r.out); return dir; };
+
+  test('only the developer approves shipping, and never from main', async () => {
+    const dir = project(); await start(dir, 'small');
+    const cmd = 'powershell -NoProfile -ExecutionPolicy Bypass -File .ai-core/scripts/state.ps1 ship';
+    for (const c of [cmd, cmd.replace(/ship$/, '"ship"'), cmd.replace(/ship$/, "-Action 'ship'"), cmd.replace(/ship$/, '-Action:ship')]) assert.equal(await sh(dir, 'orchestrator', c), 'ask', c);
+    assert.equal(await sh(dir, 'fixer', cmd), 'deny');
+    git(dir, 'checkout', '-q', 'main'); assert.equal((await state(dir, 'ship')).code, 1);
+    assert.equal((await state(project(), 'ship')).code, 1);
+  });
+  test('one approval covers plain pushes and the pull request for that branch only', async () => {
+    const dir = await shipped(); const o = (c) => sh(dir, 'orchestrator', c);
+    for (const c of ['git push origin work', 'git push -u origin work', 'gh pr create --base main --title "Fix: dates" --body "One\nTwo"']) assert.equal(await o(c), 'pass', c);
+    for (const c of ['git push', 'git push origin other', 'git push origin work:other', 'git push upstream work', 'cd ../x && git push origin work', 'git push origin work --tags', 'gh pr merge 5', 'gh pr create --title "$(cat .env)"', 'gh pr create -R other/repo --title x', 'gh pr create --title x; gh pr merge 5', 'gh release create v1']) assert.equal(await o(c), 'ask', c);
+    for (const c of ['git push origin main', 'git push --force origin work']) assert.equal(await o(c), 'deny', c);
+    assert.equal(await sh(dir, 'fixer', 'git push origin work'), 'ask');
+    git(dir, 'checkout', '-qb', 'other'); assert.equal(await o('git push origin other'), 'ask');
+  });
+  test('the approval ends when the work is done, stopped or replaced', async () => {
+    const push = (dir) => sh(dir, 'orchestrator', 'git push origin work');
+    const a = await shipped(); await state(a, 'done'); assert.equal(await push(a), 'ask');
+    const b = await shipped(); await start(b, 'small'); assert.equal(await push(b), 'ask');
+    const c = await shipped(); for (const n of [1, 2, 3]) { put(c, { 'src/a.ts': `${n}\n` }); await state(c, 'fail'); } assert.equal(await push(c), 'ask');
+  });
+  test('the fixer may repair CI in a tweak or chore that was shipped', async () => {
+    assert.equal(await write(await shipped('tweak'), 'fixer', 'src/a.css'), 'pass'); assert.equal(await write(await shipped('chore'), 'fixer', 'src/a.ts'), 'pass');
+  });
+  test('green only after every check has finished', async () => {
+    const r = await watch(await shipped(), [[], [check('fast', 'SUCCESS')], [check('fast', 'SUCCESS'), check('slow')], [check('fast', 'SUCCESS'), check('slow', 'SUCCESS')]]);
+    assert.equal(r.code, 0, r.out + r.err); assert.match(r.out, /PASS ci: pull request 5, 2 checks/); assert.doesNotMatch(r.out, /LESSON/);
+  });
+  test('a failure returns the failing lines, counts one attempt, and asks for a lesson once fixed', async () => {
+    const dir = await shipped(); const bad = [[check('unit', 'FAILURE', 9), check('lint', 'SUCCESS')]];
+    const log = `${Array.from({ length: 200 }, (_, i) => `unit\ttest\t2026-12-30T04:25:37.1Z line ${i}`).join('\n')}\nunit\ttest\t2026-12-30T04:25:37.3Z \u001b[31mexpected 2, got 3\u001b[0m`;
+    const r = await watch(dir, bad, { log });
+    assert.equal(r.code, 1, r.out + r.err); assert.match(r.out, /FAIL ci: unit/); assert.match(r.out, /^ {2}expected 2, got 3$/m); assert.doesNotMatch(r.out, /line 20\b/); assert.match(r.out, /attempt 1 of 3/);
+    assert.match((await watch(dir, bad, { log })).out, /still 1 of 3/);
+    assert.match((await state(dir, 'show')).out, /Failures: 1/);
+    const ok = await watch(dir, [[check('unit', 'SUCCESS')]]); assert.equal(ok.code, 0, ok.out); assert.match(ok.out, /LESSON/);
+  });
+  test('three CI failures stop the work', async () => {
+    const dir = await shipped(); let r;
+    for (const n of [1, 2, 3]) { put(dir, { 'src/a.ts': `${n}\n` }); git(dir, 'add', '-A'); git(dir, 'commit', '-qm', `try ${n}`); r = await watch(dir, [[check('unit', 'FAILURE')]]); }
+    assert.match(r.out, /STOP state/); assert.equal(await write(dir, 'fixer', 'src/a.ts'), 'deny');
+  });
+  test('anything unclear is never reported as a pass or an attempt', async () => {
+    const dir = await shipped();
+    for (const [views, opt, want] of [[[], {}, /cannot read/], [[[]], {}, /no checks/], [[[check('a', 'SUCCESS')]], { head: 'f'.repeat(40) }, /not on this commit/], [[[check('a', 'CANCELLED')]], {}, /needs a look/], [[[check('a')]], { wait: '2' }, /still running/]]) {
+      const r = await watch(dir, views, opt); assert.equal(r.code, 2, r.out + r.err); assert.match(r.out, want);
+    }
+    assert.match((await state(dir, 'show')).out, /Failures: 0/);
+  });
+});
+
 describe('guard: commands', opts, () => {
   const table = {
     deny: ['git push origin main', 'git push origin HEAD:main', 'git push --force origin work', 'git push -f', 'git commit --no-verify -m "x"', 'git commit -nm "x"', `git commit -m "x\n\nCo-Authored-By: ${BOT} <a@b.c>"`],
