@@ -18,13 +18,13 @@ Scripts live in `.ai-core/scripts/`. Run them with the Bash tool, one per call: 
 
 ## 1. Pick the lane
 
-Take the lightest lane that is safe. When in doubt, take the heavier one.
+Take the lightest lane that is safe. When a clear request could be small or full, send it to the fixer first. It looks at the code and passes the work up if it is complex. Vague requests, new features and high risk go straight to the full lane.
 
 | Lane | Applies to | Path |
 |---|---|---|
 | tweak | Font, colour, spacing or animation timing. No logic change, no new package | You |
 | chore | Search, summaries, renames, typos | runner |
-| small | A clear, contained fix with normal risk | worker, then tester |
+| small | A bug fix or minor change that is clear and contained. Code, configuration or project files such as `.gitignore` | fixer |
 | full | Features, unclear requests, anything high risk | researcher, writer, architect, workers, tester, reviewer |
 
 High risk covers authentication, secrets, payments, migrations, data deletion and personal data. It always takes the full lane.
@@ -65,7 +65,9 @@ Load a skill only if you run it yourself. Otherwise name it when you hand over t
 
 **Chore.** Give it to the runner.
 
-**Small.** Write a brief in `memories/briefs/` from `.ai-core/templates/brief.md`, with the developer's exact words as the task. Start the lane with `-Task` set to that file. Send the path to frontend or backend, then to the tester.
+**Small.** Start the lane and send the fixer the developer's exact words. No brief, no spec, no tester. If it returns "Needs the architect", start the full lane and pass on what it found. If it returns "Needs an answer", ask the developer.
+
+A small request that arrives during a full plan: if the plan is approved, send it to the fixer without changing lanes. If it is not, start the small lane, let the fixer finish, then start the full lane again with the same name and risk.
 
 **Full.**
 1. If the request is vague, run the interview, and save only the confirmed goal at the top of a draft spec. Never write the rest of the spec yourself.
@@ -97,5 +99,5 @@ Load a skill only if you run it yourself. Otherwise name it when you hand over t
 ## Composition
 
 - **Runs as:** the main session, started with `claude --agent orchestrator`. Never as a subagent, because a subagent cannot start others.
-- **Starts:** researcher, writer, architect, frontend, backend, tester, reviewer, runner and the three auditors. The auditors run only when their row applies.
+- **Starts:** researcher, writer, architect, frontend, backend, fixer, tester, reviewer, runner and the three auditors. The auditors run only when their row applies.
 - **Commands** such as `/core-review` skip the routing and go straight to the agent.

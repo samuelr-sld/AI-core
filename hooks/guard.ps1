@@ -25,7 +25,7 @@ try {
     $stateCmd = 'powershell -NoProfile -ExecutionPolicy Bypass -File "' + ((Resolve-Path "$PSScriptRoot/../scripts/state.ps1").Path -replace '\\', '/') + '"'
 
     $readOnly = @('reviewer', 'security-auditor', 'accessibility-auditor', 'performance-auditor')
-    $workers = @('frontend', 'backend')
+    $workers = @('frontend', 'backend', 'fixer')
 
     # Why this agent may not touch code right now. Empty when it may.
     function Get-WorkProblem {
@@ -144,8 +144,12 @@ try {
     if ($agent -eq 'orchestrator' -and -not $isMemory) {
         $lessons = $full -match '(?i)/\.claude/memories/lessons/[^/]+\.md$'
         if (-not $lessons) {
-            if ($state.Lane -ne 'tweak' -or $state.Status -eq 'done') { Deny "the orchestrator edits code only in the visual tweak lane. Start one with: $stateCmd start -Lane tweak -Feature ""name"". Otherwise hand the work to an agent" }
-            if (-not $inside -or -not (Test-VisualPath $path)) { Deny "$path is not a style or interface file. Start the small lane and hand it to a worker" }
+            if ($state.Lane -ne 'tweak' -or $state.Status -eq 'done') {
+                $ready = $state.Status -ne 'done' -and ($state.Lane -eq 'small' -or ($state.Lane -eq 'full' -and -not (Get-ApprovalProblem $root $state.Spec $state.Log)))
+                $first = if ($ready) { 'now' } else { "after: $stateCmd start -Lane small -Feature ""name""" }
+                Deny "the orchestrator does not make this edit itself. Send a small change to the fixer $first. Complex or high-risk work takes the full lane"
+            }
+            if (-not $inside -or -not (Test-VisualPath $path)) { Deny "$path is not a style or interface file. Start the small lane and send it to the fixer" }
             $why = Get-WorkProblem; if ($why) { Deny $why }
         }
     }

@@ -1,6 +1,6 @@
 ---
 name: frontend
-description: Builds and changes user interfaces and their tests from a brief. Also studies recent.design and writes DESIGN.md while a new screen or look is being planned. Not for visual tweaks, which the orchestrator makes itself.
+description: Builds and changes user interfaces and their tests from a brief. Also studies recent.design and writes DESIGN.md while a new screen or look is being planned. Not for visual tweaks, which the orchestrator makes itself, or small fixes, which go to the fixer.
 model: sonnet
 effort: medium
 disallowedTools: Agent

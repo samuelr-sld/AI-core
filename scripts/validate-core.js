@@ -31,6 +31,7 @@ const ROSTER = {
   architect: 'opus low',
   frontend: 'sonnet medium',
   backend: 'sonnet medium',
+  fixer: 'sonnet medium',
   tester: 'sonnet medium',
   reviewer: 'sonnet high',
   runner: 'haiku low',
