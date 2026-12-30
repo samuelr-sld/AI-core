@@ -1,7 +1,7 @@
 # Decides whether a change may stay in its lane. The lane an agent picked is only a proposal.
 #   lane-check.ps1                 the current task, compared with where it started
 #   lane-check.ps1 -Base origin/main -Ci   a whole pull request
-param([string]$Base, [switch]$Ci, [ValidateSet('', 'tweak', 'chore', 'small', 'full')][string]$Lane = '')
+param([string]$Base, [switch]$Ci, [ValidateSet('', 'chore', 'small', 'full')][string]$Lane = '')
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/lib/common.ps1"
 $root = Get-RepoRoot
@@ -50,10 +50,9 @@ function Test-VisualOnly($file) {
 try { $changes = Get-Changes -Root $root -Base $Base } catch { Write-Output "FAIL lane: $_"; exit 2 }
 $changes = @($changes | Where-Object { $_.Path -notmatch '^(memories|\.ai-core)/' -and -not (Test-GeneratedPath $_.Path) })
 
-$hits = @(); $notVisual = @()
+$hits = @()
 foreach ($f in $changes) {
     if (Test-VisualOnly $f) { continue }
-    $notVisual += $f.Path
     if (Test-DocPath $f.Path) { continue }
     $isTest = Test-TestPath $f.Path
     $p = Split-Case $f.Path
@@ -94,6 +93,5 @@ if ($Lane -eq 'full') {
     }
 }
 elseif ($hits.Count) { Stop-Lane "sensitive changes cannot stay in the $Lane lane. Move this to the full lane, Risk: HIGH" $hits }
-elseif ($Lane -eq 'tweak' -and $notVisual.Count) { Stop-Lane 'more than a visual tweak. Move this to the small change lane' $notVisual }
 Write-Output "PASS lane: $Lane, $($changes.Count) files"
 exit 0

@@ -1,6 +1,6 @@
 # Keeps memories/STATE.md: lane, risk, current task, approval and failed attempts.
 #   state.ps1 show
-#   state.ps1 start   -Lane tweak|chore|small|full -Feature "name" [-Risk HIGH|NORMAL] [-Task file]
+#   state.ps1 start   -Lane chore|small|full -Feature "name" [-Risk HIGH|NORMAL] [-Task file]
 #   state.ps1 approve -Spec memories/specs/x.md      (the guard hook asks the developer first)
 #   state.ps1 task    -Task memories/briefs/x-01.md  (next brief, attempts back to zero)
 #   state.ps1 fail    [-Note "what failed"]          (one failed attempt)
@@ -9,7 +9,7 @@
 #   state.ps1 done
 param(
     [Parameter(Position = 0)][ValidateSet('show', 'start', 'approve', 'task', 'fail', 'reset', 'ship', 'done')][string]$Action = 'show',
-    [ValidateSet('', 'tweak', 'chore', 'small', 'full')][string]$Lane = '',
+    [ValidateSet('', 'chore', 'small', 'full')][string]$Lane = '',
     [ValidateSet('', 'HIGH', 'NORMAL')][string]$Risk = '',
     [string]$Feature, [string]$Spec, [string]$Task, [string]$Note
 )

@@ -17,7 +17,6 @@ Take the lightest lane that is safe. When in doubt, take the heavier one.
 
 | Lane | Applies to | Path | Developer checks |
 |------|-----------|------|------------------|
-| Visual tweak | Font, colour, spacing or animation timing, with no logic change or new package | Orchestrator only | Look at the result, then review before merge |
 | Chore | Search, summaries, renames, typos | Runner | Review before merge |
 | Small change | A clear, contained fix with normal risk | Worker, then tester | Review before merge |
 | Full | Features, unclear requests, anything high risk | Architect, workers, tester, reviewer | Plan approval, then review before merge |
@@ -59,7 +58,7 @@ Task arrives
 
 ## Skill Rules
 
-1. **Check for an applicable skill before starting work.** A visual tweak needs only the house style and the quick check.
+1. **Check for an applicable skill before starting work.** A style-only edit needs only the house style and the quick check.
 2. **Skills are workflows, not suggestions.** Follow the steps in order, and do not skip verification.
 3. **Several skills can apply.** Use the smallest set that covers the task.
 4. **When in doubt, start with a spec.**

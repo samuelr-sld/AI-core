@@ -66,28 +66,22 @@ const opts = { concurrency: 6 };
 
 describe('lane check', opts, () => {
   const lane = (dir, ...a) => run(dir, 'scripts/lane-check.ps1', a);
-  test('a font change on the login page stays a visual tweak', async () => {
+  test('a font change on the login page stays a small change', async () => {
     const dir = project({ 'src/LoginPage.tsx': 'export const A = () => <h1 className="text-lg font-sans">Log in</h1>;\n', 'src/a.css': 'h1 { font-size: 1rem }\n' });
-    await start(dir, 'tweak');
+    await start(dir, 'small');
     put(dir, { 'src/LoginPage.tsx': 'export const A = () => <h1 className="text-xl font-serif">Log in</h1>;\n', 'src/a.css': 'h1 { font-size: 2rem }\n' });
     const r = await lane(dir); assert.equal(r.code, 0, r.out);
   });
-  test('animation timing is visual', async () => {
-    const dir = project({ 'src/Card.tsx': 'const t = {\n  duration: 0.3,\n  ease: "easeIn",\n};\n' });
-    await start(dir, 'tweak');
-    put(dir, { 'src/Card.tsx': 'const t = {\n  duration: 0.15,\n  ease: "easeOut",\n};\n' });
+  test('animation timing in a sensitive file is style only, but logic there is not', async () => {
+    const dir = project({ 'src/LoginCard.tsx': 'const t = {\n  duration: 0.3,\n  ease: "easeIn",\n};\n' });
+    await start(dir, 'small');
+    put(dir, { 'src/LoginCard.tsx': 'const t = {\n  duration: 0.15,\n  ease: "easeOut",\n};\n' });
     const r = await lane(dir); assert.equal(r.code, 0, r.out);
+    put(dir, { 'src/LoginCard.tsx': 'if (count > 9) hide();\n' }); assert.equal((await lane(dir)).code, 1);
   });
-  test('a logic change is not a tweak', async () => {
-    const dir = project({ 'src/Card.tsx': 'if (count > 3) hide();\n' });
-    await start(dir, 'tweak');
-    put(dir, { 'src/Card.tsx': 'if (count > 9) hide();\n' });
-    const r = await lane(dir); assert.equal(r.code, 1); assert.match(r.out, /small change lane/);
-  });
-  test('a new package is not a tweak', async () => {
-    const dir = project({ 'package.json': '{}\n' });
-    await start(dir, 'tweak'); put(dir, { 'package.json': '{ "dependencies": { "x": "1" } }\n' });
-    assert.equal((await lane(dir)).code, 1);
+  test('there are three lanes', async () => {
+    const dir = project(); assert.notEqual((await start(dir, 'tweak')).code, 0);
+    for (const l of ['chore', 'small', 'full']) assert.equal((await start(dir, l)).code, 0, l);
   });
   for (const [kind, name, text] of [
     ['authentication', 'src/authService.ts', 'export const a = 1;\n'], ['authentication', 'src/user.ts', 'const ok = await verifyIdToken(t);\n'],
@@ -122,8 +116,8 @@ describe('lane check', opts, () => {
     const dir = project(); put(dir, { 'src/auth.ts': 'x\n' }); git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'x');
     assert.equal((await lane(dir, '-Ci', '-Base', 'main')).code, 1);
   });
-  test('CI accepts an approved HIGH task, even with a later tweak in the same pull request', async () => {
-    const dir = await approved('HIGH'); put(dir, { 'src/auth.ts': 'x\n' }); await state(dir, 'done'); await start(dir, 'tweak'); put(dir, { 'src/a.css': 'a{}\n' });
+  test('CI accepts an approved HIGH task, even with a later small change in the same pull request', async () => {
+    const dir = await approved('HIGH'); put(dir, { 'src/auth.ts': 'x\n' }); await state(dir, 'done'); await start(dir, 'small'); put(dir, { 'src/a.css': 'a{}\n' });
     git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'x');
     const r = await lane(dir, '-Ci', '-Base', 'main'); assert.equal(r.code, 0, r.out);
   });
@@ -195,15 +189,13 @@ describe('guard: who may write where', opts, () => {
     assert.equal(await write(dir, 'writer', 'docs/PRD.md'), 'pass');
     for (const f of ['memories/briefs/a.md', 'docs/a.js', 'docs/../src/a.md', 'src/a.ts']) assert.equal(await write(dir, 'writer', f), 'deny');
   });
-  test('the orchestrator edits code only in the tweak lane, and only interface files', async () => {
+  test('the orchestrator edits only interface files, in the small lane', async () => {
     const dir = project();
     assert.equal(await write(dir, 'orchestrator', 'src/a.css'), 'deny');
-    await start(dir, 'tweak');
-    assert.equal(await write(dir, 'orchestrator', 'src/a.css'), 'pass');
-    assert.equal(await write(dir, 'orchestrator', 'src/a.ts'), 'deny');
-    assert.equal(await write(dir, 'frontend', 'src/a.css'), 'deny');
     await start(dir, 'small');
-    assert.equal(await write(dir, 'orchestrator', 'src/a.css'), 'deny');
+    assert.equal(await write(dir, 'orchestrator', 'src/a.css'), 'pass');
+    for (const f of ['src/a.ts', '.gitignore', 'package.json']) assert.equal(await write(dir, 'orchestrator', f), 'deny', f);
+    for (const l of ['chore', 'full']) { await start(dir, l); assert.equal(await write(dir, 'orchestrator', 'src/a.css'), 'deny', l); }
     assert.equal(await write(dir, 'orchestrator', 'memories/lessons/a.md'), 'pass');
   });
   test('workers wait for approval, but frontend may record the design direction', async () => {
@@ -274,8 +266,8 @@ describe('after the push: approval and CI', opts, () => {
     const b = await shipped(); await start(b, 'small'); assert.equal(await push(b), 'ask');
     const c = await shipped(); for (const n of [1, 2, 3]) { put(c, { 'src/a.ts': `${n}\n` }); await state(c, 'fail'); } assert.equal(await push(c), 'ask');
   });
-  test('the fixer may repair CI in a tweak or chore that was shipped', async () => {
-    assert.equal(await write(await shipped('tweak'), 'fixer', 'src/a.css'), 'pass'); assert.equal(await write(await shipped('chore'), 'fixer', 'src/a.ts'), 'pass');
+  test('the fixer may repair CI in a chore that was shipped', async () => {
+    assert.equal(await write(await shipped('chore'), 'fixer', 'src/a.ts'), 'pass');
   });
   test('green only after every check has finished', async () => {
     const r = await watch(await shipped(), [[], [check('fast', 'SUCCESS')], [check('fast', 'SUCCESS'), check('slow')], [check('fast', 'SUCCESS'), check('slow', 'SUCCESS')]]);
@@ -378,13 +370,13 @@ describe('check picker', opts, () => {
   const node = (code) => `node -e "${code}"`;
   const setup = (checks, files = {}) => project({ '.ai-core/checks.json': JSON.stringify(checks), 'src/a.ts': 'export const a = 1;\n', ...files });
   const check = (dir, ...a) => run(dir, 'scripts/check.ps1', a);
-  test('a tweak runs format and lint only, on the changed files, once', async () => {
+  test('the quick check runs format and lint only, on the changed files, once', async () => {
     const log = "require('fs').appendFileSync('.ai-core/.cache-log',process.argv.slice(1).join()+';')";
     const dir = setup({ lint: `${node(log)} lint {files}`, types: `${node(log)} types`, test: `${node(log)} test`, related: `${node(log)} related` });
-    await start(dir, 'tweak'); put(dir, { 'src/a.css': 'a{}\n' });
-    const one = await check(dir, '-Stage', 'tweak'); assert.equal(one.code, 0, one.out); assert.equal(one.out.split('\n').length, 1, one.out);
+    await start(dir, 'small'); put(dir, { 'src/a.css': 'a{}\n' });
+    const one = await check(dir, '-Stage', 'quick'); assert.equal(one.code, 0, one.out); assert.equal(one.out.split('\n').length, 1, one.out);
     assert.equal(readFileSync(join(dir, '.ai-core/.cache-log'), 'utf8'), 'lint,src/a.css;');
-    assert.match((await check(dir, '-Stage', 'tweak')).out, /already passed on this code: lint/);
+    assert.match((await check(dir, '-Stage', 'quick')).out, /already passed on this code: lint/);
     assert.equal(readFileSync(join(dir, '.ai-core/.cache-log'), 'utf8'), 'lint,src/a.css;');
   });
   test('a failure shows the relevant lines, counts one attempt, and is not remembered', async () => {

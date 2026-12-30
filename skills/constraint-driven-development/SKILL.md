@@ -116,7 +116,7 @@ Last reviewed: <YYYY-MM-DD> by @<owner>
 | Dimension | Rule | Checked by | Runs at |
 |-----------|------|-----------|---------|
 | Lint | Zero errors from our config | `biome check` | end of turn, changed files |
-| Types | Zero type errors | `tsc --noEmit` | task end, not visual tweaks |
+| Types | Zero type errors | `tsc --noEmit` | task end, not style-only edits |
 | Secrets | No secrets in source | `gitleaks dir . --redact` | commit, CI |
 | Coverage | Changed lines ≥ 80% covered | `vitest run --coverage` + git diff | task end, CI |
 | Security: code | Nothing at high or above | `npm run check:security` | CI |
@@ -188,7 +188,7 @@ Add each one to the project's own script so it's reproducible without an agent:
 }
 ```
 
-That mapping matters more than the tools. Put the project's commands in `.ai-core/checks.json`, and `scripts/check.ps1` picks the right ones for each change: format and lint for a visual tweak, types and related tests for a task, everything once before merge. Run `check:a11y` after the preview is reachable, with `PREVIEW_URL` set (the example uses POSIX shell syntax).
+That mapping matters more than the tools. Put the project's commands in `.ai-core/checks.json`, and `scripts/check.ps1` picks the right ones for each change: format and lint for a style-only edit, types and related tests for a task, everything once before merge. Run `check:a11y` after the preview is reachable, with `PREVIEW_URL` set (the example uses POSIX shell syntax).
 
 Before calling any row enforced, run its actual CI command against a known violation and a clean control. Confirm that the violation fails, the control passes, and scanner errors fail too. For a severity threshold, also confirm a below-threshold finding passes. Apply this to every dimension, including coverage and Lighthouse: generating a report alone does not enforce the number in `CONSTRAINTS.md`.
 
@@ -200,7 +200,7 @@ The single biggest mistake is running everything everywhere. A check that stalls
 
 | Stage | When | What runs | Budget |
 |-------|---------|-----------|--------|
-| `tweak` | End of a turn with visual changes | House style, format and lint on the changed files | seconds |
+| `quick` | End of a turn with changes | House style, format and lint on the changed files | seconds |
 | `task` | A task is finished | The above, plus types, related tests and the floor | under 90s |
 | `full` | Once before review, then in CI | Everything | minutes |
 

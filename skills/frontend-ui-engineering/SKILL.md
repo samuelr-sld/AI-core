@@ -40,7 +40,7 @@ The non-negotiables in the project's `DESIGN.md` carry the same weight for new a
 
 ## Size the Work
 
-- **Visual tweak** (font, colour, spacing, animation timing): edit the value, batch related tweaks, and let the developer look. No new tests, no browser session, no design research.
+- **Style-only edit** (font, colour, spacing, animation timing): edit the value, batch related edits, and let the developer look. No new tests, no browser session, no design research.
 - **UI logic**: add a test and check it in a browser.
 - **New screen or new look**: study references first, as described below.
 
@@ -144,7 +144,7 @@ Global store (Zustand, Redux)    → Complex client state shared app-wide
 
 ### Design references
 
-For a new screen or a new look, study references during planning, before the developer approves the plan. Skip this for tweaks and small changes.
+For a new screen or a new look, study references during planning, before the developer approves the plan. Skip this for small changes.
 
 1. **Look.** Open [recent.design](https://recent.design) in the browser. It is the only source of visual references. Pick two or three references that fit the brief.
 2. **Record.** In the project's `DESIGN.md`, write what to borrow from each, with links: layout, type, colour, spacing and motion. Name the screen's job, primary action, required states and responsive rules.

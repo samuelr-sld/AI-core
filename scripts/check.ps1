@@ -1,5 +1,5 @@
 # One script picks and runs the checks. One line on a pass, only the relevant errors on a failure.
-#   check.ps1 -Stage tweak   lane, house style, format and lint on the changed files
+#   check.ps1 -Stage quick   lane, house style, format and lint on the changed files
 #   check.ps1 -Stage task    the above, plus types, related tests and the floor
 #   check.ps1 -Stage full    everything once, before review or merge
 #   -Record                  count a failure as one attempt in memories/STATE.md (the tester and the fixer use this)
@@ -7,7 +7,7 @@
 # A check that passed does not run again until the code it covers changes.
 # Commands come from .ai-core/checks.json, or are detected from package.json and pyproject.toml.
 param(
-    [ValidateSet('tweak', 'task', 'full')][string]$Stage = 'task',
+    [ValidateSet('quick', 'task', 'full')][string]$Stage = 'task',
     [string]$Base, [switch]$Ci, [switch]$Record, [switch]$Force
 )
 $ErrorActionPreference = 'Stop'
@@ -109,7 +109,7 @@ if ($mine.Count -or $Stage -eq 'full') {
     $laneArgs = $baseArgs; if ($Ci) { $laneArgs += '-Ci' }
     if ($Ci -or (Read-State $root).Lane) { Invoke-Core 'lane-check.ps1' 'lane' $laneArgs }
     Invoke-Core 'house-style.ps1' 'house style' $baseArgs
-    if ($Stage -ne 'tweak') {
+    if ($Stage -ne 'quick') {
         $from = if ($Base) { $Base } else { $c = (Read-State $root).Commit; if ($c) { $c } else { 'HEAD' } }
         Invoke-Git -Root $root @('rev-parse', '--verify', $from) | Out-Null
         if ($script:GitExit -ne 0) { $missing += 'floor (no commit to compare with)' }
@@ -128,7 +128,7 @@ if ($mine.Count -or $Stage -eq 'full') {
     if ($Stage -eq 'full') { Invoke-Core 'secret-scan.ps1' 'secrets' $baseArgs }
     Invoke-Tool 'format' 'format'
     Invoke-Tool 'lint' 'lint'
-    if ($Stage -ne 'tweak') { Invoke-Tool 'types' 'types' }
+    if ($Stage -ne 'quick') { Invoke-Tool 'types' 'types' }
     if ($Stage -eq 'task') { Invoke-Tool 'related' 'related tests' }
     if ($Stage -eq 'full') { Invoke-Tool 'test' 'tests'; Invoke-Tool 'build' 'build' }
 }

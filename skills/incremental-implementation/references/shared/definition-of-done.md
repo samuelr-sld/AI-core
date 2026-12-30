@@ -55,7 +55,7 @@ The depth behind these items lives in `code-review-and-quality` (the five-axis r
 
 ## How to Apply
 
-- **Visual tweak**: the quick check passes and the developer has looked at it. Nothing more.
+- **Style-only edit**: the quick check passes and the developer has looked at it. Nothing more.
 - **Per task**: confirm the Correctness and Quality sections before checking the task off.
 - **Per feature**: confirm Integration and Documentation before considering the feature complete.
 - **Per release**: the full checklist is the floor; `shipping-and-launch` adds the deploy-specific gates on top.

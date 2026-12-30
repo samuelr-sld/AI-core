@@ -33,7 +33,6 @@ try {
         if ($agent -in $workers) {
             if ($state.Status -eq 'done' -or -not $state.Lane) { return "no work is started. The orchestrator runs: $stateCmd start -Lane small|full -Feature ""name""" }
             $ciFix = $agent -eq 'fixer' -and $state.Ship # a failed check may need more than the lane allowed
-            if ($state.Lane -eq 'tweak' -and -not $ciFix) { return 'visual tweaks are made by the orchestrator. For more than that, start the small lane' }
             if ($state.Lane -eq 'chore' -and -not $ciFix) { return 'chores go to the runner. For more than that, start the small lane' }
             if ($state.Lane -eq 'full') { $why = Get-ApprovalProblem $root $state.Spec $state.Log; if ($why) { return "the plan is not approved: $why" } }
         }
@@ -148,12 +147,12 @@ try {
     if ($agent -eq 'orchestrator' -and -not $isMemory) {
         $lessons = $full -match '(?i)/\.claude/memories/lessons/[^/]+\.md$'
         if (-not $lessons) {
-            if ($state.Lane -ne 'tweak' -or $state.Status -eq 'done') {
+            # Style and interface files only. A whole agent would cost more than the edit.
+            if ($state.Lane -ne 'small' -or $state.Status -eq 'done' -or -not $inside -or -not (Test-VisualPath $path)) {
                 $ready = $state.Status -ne 'done' -and ($state.Lane -eq 'small' -or ($state.Lane -eq 'full' -and -not (Get-ApprovalProblem $root $state.Spec $state.Log)))
                 $first = if ($ready) { 'now' } else { "after: $stateCmd start -Lane small -Feature ""name""" }
                 Deny "the orchestrator does not make this edit itself. Send a small change to the fixer $first. Complex or high-risk work takes the full lane"
             }
-            if (-not $inside -or -not (Test-VisualPath $path)) { Deny "$path is not a style or interface file. Start the small lane and send it to the fixer" }
             $why = Get-WorkProblem; if ($why) { Deny $why }
         }
     }

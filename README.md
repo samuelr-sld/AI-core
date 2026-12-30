@@ -13,26 +13,28 @@ flowchart LR
     P -->|approve| B[Build<br/>Sonnet, medium]
     B --> V[Verify<br/>Sonnet, medium]
     V --> G[Agent review<br/>Sonnet, high]
-    G --> R[Your review]
+    G -->|approve push| C[Pull request and CI]
+    C --> R[You merge]
     V <-->|fail| F[Fix<br/>Sonnet, medium]
+    C -->|fail| F
 ```
 
-The chart shows the full path, with the model and effort level for each step. Smaller jobs skip the plan and the agent review. The orchestrator picks one of four lanes:
+The chart shows the full path, with the model and effort level for each step. Smaller jobs skip the plan and the agent review. The orchestrator picks one of three lanes:
 
-- **Visual tweak:** font, colour, spacing or animation timing. The orchestrator edits it.
 - **Chore:** search, renames and typos. The runner does it.
-- **Small change:** a bug fix or minor change in any file. The fixer makes it and checks it, or passes it to the architect if it turns out to be complex.
+- **Small change:** a bug fix or minor change in any file, including fonts, colours, spacing and configuration. The fixer makes it and checks it, or passes it to the architect if it turns out to be complex. The orchestrator makes style-only edits itself, because starting an agent would cost more than the edit.
 - **Full:** features, unclear requests and anything high risk. It takes every step in the chart.
 
 Good to know:
 
 - If the agent review finds a blocking issue, the work goes back to fix and is verified again.
-- You approve the plan once. Tasks are then built and verified one at a time, and the agent review happens once at the end.
+- A new feature starts with a spec. The researcher looks up only the facts it needs, the writer drafts it, and the architect checks it before you read it.
+- You approve the plan once. Tasks are then built and verified one at a time, and the agent review happens once at the end. Large features are planned one phase at a time.
 - Once everything passes on your machine, you approve the push once. The orchestrator opens the pull request and watches GitHub's checks.
 - If a check fails there, the fixer repairs it, everything is tested again, and the fix is pushed to the same branch. What failed is saved as a lesson.
 - After three failed attempts, work stops and you get a report. Failures on GitHub get their own count of three.
 - If you ask for changes, only those points are revised.
-- Nothing is merged before your review.
+- Only you merge.
 - A script moves a change to the full lane if it touches a sensitive area, such as payments or sign-in.
 
 ### Models and effort
@@ -41,12 +43,12 @@ Effort is how much a model thinks before it acts. Higher levels are more careful
 
 | Agent | Model | Effort | Job |
 |---|---|---|---|
-| Orchestrator | Sonnet | Medium | Talks with you, picks the lane, makes visual tweaks |
+| Orchestrator | Sonnet | Medium | Talks with you, picks the lane, makes style-only edits, opens pull requests and watches CI |
 | Researcher | Haiku | Low | Reads docs and saves a page of facts |
 | Writer | Sonnet | Low | Writes the spec from your goal and the facts |
 | Architect | Opus | Low | Checks the spec, then writes the plan and tasks |
-| Frontend, backend | Sonnet | Medium | Build and fix |
-| Fixer | Sonnet | Medium | Small changes and bug fixes, start to finish |
+| Frontend, backend | Sonnet | Medium | Build and fix. Frontend also designs banners, slides and logos |
+| Fixer | Sonnet | Medium | Small changes, bug fixes and CI failures, start to finish |
 | Tester | Sonnet | Medium | Verifies the work |
 | Reviewer | Sonnet, or Opus for high-risk work | High | Reviews the whole change |
 | Runner | Haiku | Low | Searches, renames, typos |
@@ -90,7 +92,7 @@ They all start with `core-`, so they do not clash with commands from Claude Code
 |---|---|---|
 | `/core-spec <what to build>` | Writes the spec, the plan and the tasks, then asks for your approval | Starting a feature |
 | `/core-plan` | Splits a draft spec into ordered tasks, then asks for your approval | You already have a draft spec, or want a new plan |
-| `/core-build` | Builds and tests the next approved task. `/core-build auto` does all the remaining tasks, then the agent review | After approving a plan |
+| `/core-build` | Builds and tests the next approved task. `/core-build auto` does all the remaining tasks, the agent review, the pull request and CI | After approving a plan |
 | `/core-test` | Tests the current change, or writes a failing test that shows a bug | You found a bug, or want more testing |
 | `/core-review` | Reviews the current change and blocks only on what matters | Before you merge |
 | `/core-simplify` | Makes working code easier to read without changing what it does | The code works but is hard to follow |
@@ -110,7 +112,7 @@ For a new feature, the usual order is `/core-spec`, then `/core-build auto`. You
 | `skills/` | 26 skills, loaded only when needed |
 | `commands/` | Ten slash commands, explained in [Commands](#commands) |
 | `hooks/` | Guard, end-of-turn check, docs cache |
-| `scripts/` | Lane check, check picker, attempt counter, house style, secrets, authorship, setup |
+| `scripts/` | Lane check, check picker, CI watcher, approvals and attempt counter, house style, secrets, authorship, setup |
 | `templates/` | Files for a new project, including commit hooks and CI |
 | `references/` | Checklists. `sync-shared-references.js` copies them into the skills that use them |
 | `evals/` | Test cases for the skills |
@@ -122,12 +124,12 @@ Setting up a project adds the files below. They fill up as you work, so each new
 | File or folder | What it does | Who updates it |
 |---|---|---|
 | `memories/INDEX.md` | Lists every spec, brief, decision and lesson in one line each. Agents read it first and open only what they need | A script |
-| `memories/STATE.md` | Tracks the current task: its lane, your approval and the failed attempts | A script |
+| `memories/STATE.md` | Tracks the current task: its lane, your approvals and the failed attempts, on your machine and on GitHub | A script |
 | `memories/specs/` | Describes what to build and what is out of scope. You approve a spec before any code is written | Writer, then the architect adds the plan |
 | `memories/research/` | Holds the facts a spec relies on, with sources | Researcher |
 | `memories/briefs/` | Splits the work into tasks, one file each. A worker builds from one brief at a time | Architect |
 | `memories/decisions/` | Records what was chosen and why, so settled questions stay settled | Architect |
-| `memories/lessons/` | Records each mistake and the rule that prevents it. A lesson that comes up twice is suggested as a permanent rule | Orchestrator |
+| `memories/lessons/` | Records each mistake, including CI failures, and the rule that prevents it. A lesson that comes up twice is suggested as a permanent rule | Orchestrator |
 | `CONSTRAINTS.md` | Sets the quality bar. Agents may not lower it to make a change pass | You, through `/core-constraints` |
 | `DESIGN.md` | Sets the look: type, colour, spacing and motion, plus the interface and motion non-negotiables. Added when the first new screen is planned | Frontend |
 | `.ai-core/` | Holds the project's own copy of the check scripts, commit hooks and templates | `new-project.ps1 -Update` |
