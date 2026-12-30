@@ -9,7 +9,7 @@ try {
     if (-not $root -or -not (Test-Path -LiteralPath (Join-Path $root '.ai-core'))) { exit 0 } # only projects that use the core
     & "$PSScriptRoot/../scripts/memory-index.ps1" -Root $root
     if ($in.stop_hook_active) { exit 0 } # it already had one chance to fix this
-    if ("$($in.agent_type)" -in @('architect', 'reviewer', 'security-auditor', 'accessibility-auditor', 'performance-auditor')) { exit 0 }
+    if ("$($in.agent_type)" -in @('architect', 'researcher', 'writer', 'reviewer', 'security-auditor', 'accessibility-auditor', 'performance-auditor')) { exit 0 }
     Set-Location -LiteralPath $root
     $out = @(& (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot/../scripts/check.ps1" -Stage tweak)
     if ($LASTEXITCODE -eq 1) {

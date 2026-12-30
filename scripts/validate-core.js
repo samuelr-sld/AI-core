@@ -26,9 +26,12 @@ const commands = fs.readdirSync(path.join(ROOT, 'commands'));
 // The roster the plan agreed on, with the model and effort level for each role.
 const ROSTER = {
   orchestrator: 'sonnet medium',
-  architect: 'opus medium',
+  researcher: 'haiku low',
+  writer: 'sonnet low',
+  architect: 'opus low',
   frontend: 'sonnet medium',
   backend: 'sonnet medium',
+  fixer: 'sonnet medium',
   tester: 'sonnet medium',
   reviewer: 'sonnet high',
   runner: 'haiku low',

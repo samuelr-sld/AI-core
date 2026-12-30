@@ -8,7 +8,8 @@ You talk to one agent, the orchestrator. It gives each request the lightest lane
 ```mermaid
 %%{init: {"flowchart": {"rankSpacing": 30}}}%%
 flowchart LR
-    A[Request<br/>Sonnet, medium] --> P[Plan<br/>Opus, medium]
+    A[Request<br/>Sonnet, medium] --> D[Write the spec<br/>Haiku and Sonnet, low]
+    D --> P[Check and plan<br/>Opus, low]
     P -->|approve| B[Build<br/>Sonnet, medium]
     B --> V[Verify<br/>Sonnet, medium]
     V --> G[Agent review<br/>Sonnet, high]
@@ -20,7 +21,7 @@ The chart shows the full path, with the model and effort level for each step. Sm
 
 - **Visual tweak:** font, colour, spacing or animation timing. The orchestrator edits it.
 - **Chore:** search, renames and typos. The runner does it.
-- **Small change:** a clear, contained fix. A worker makes it and the tester verifies it.
+- **Small change:** a bug fix or minor change in any file. The fixer makes it and checks it, or passes it to the architect if it turns out to be complex.
 - **Full:** features, unclear requests and anything high risk. It takes every step in the chart.
 
 Good to know:
@@ -39,8 +40,11 @@ Effort is how much a model thinks before it acts. Higher levels are more careful
 | Agent | Model | Effort | Job |
 |---|---|---|---|
 | Orchestrator | Sonnet | Medium | Talks with you, picks the lane, makes visual tweaks |
-| Architect | Opus | Medium | Writes the spec, plan and tasks |
+| Researcher | Haiku | Low | Reads docs and saves a page of facts |
+| Writer | Sonnet | Low | Writes the spec from your goal and the facts |
+| Architect | Opus | Low | Checks the spec, then writes the plan and tasks |
 | Frontend, backend | Sonnet | Medium | Build and fix |
+| Fixer | Sonnet | Medium | Small changes and bug fixes, start to finish |
 | Tester | Sonnet | Medium | Verifies the work |
 | Reviewer | Sonnet, or Opus for high-risk work | High | Reviews the whole change |
 | Runner | Haiku | Low | Searches, renames, typos |
@@ -100,7 +104,7 @@ For a new feature, the usual order is `/core-spec`, then `/core-build auto`. You
 | Folder | Holds |
 |---|---|
 | `CLAUDE.md` | Rules every agent follows |
-| `agents/` | Orchestrator, architect, frontend, backend, tester, reviewer, runner and three auditors |
+| `agents/` | Orchestrator, researcher, writer, architect, frontend, backend, fixer, tester, reviewer, runner and three auditors |
 | `skills/` | 26 skills, loaded only when needed |
 | `commands/` | Ten slash commands, explained in [Commands](#commands) |
 | `hooks/` | Guard, end-of-turn check, docs cache |
@@ -117,8 +121,9 @@ Setting up a project adds the files below. They fill up as you work, so each new
 |---|---|---|
 | `memories/INDEX.md` | Lists every spec, brief, decision and lesson in one line each. Agents read it first and open only what they need | A script |
 | `memories/STATE.md` | Tracks the current task: its lane, your approval and the failed attempts | A script |
-| `memories/specs/` | Describes what to build and what is out of scope. You approve a spec before any code is written | Architect |
-| `memories/briefs/` | Splits the work into tasks, one file each. A worker builds from one brief at a time | Architect, or the orchestrator for small changes |
+| `memories/specs/` | Describes what to build and what is out of scope. You approve a spec before any code is written | Writer, then the architect adds the plan |
+| `memories/research/` | Holds the facts a spec relies on, with sources | Researcher |
+| `memories/briefs/` | Splits the work into tasks, one file each. A worker builds from one brief at a time | Architect |
 | `memories/decisions/` | Records what was chosen and why, so settled questions stay settled | Architect |
 | `memories/lessons/` | Records each mistake and the rule that prevents it. A lesson that comes up twice is suggested as a permanent rule | Orchestrator |
 | `CONSTRAINTS.md` | Sets the quality bar. Agents may not lower it to make a change pass | You, through `/core-constraints` |

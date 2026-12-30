@@ -2,7 +2,7 @@
 #   check.ps1 -Stage tweak   lane, house style, format and lint on the changed files
 #   check.ps1 -Stage task    the above, plus types, related tests and the floor
 #   check.ps1 -Stage full    everything once, before review or merge
-#   -Record                  count a failure as one attempt in memories/STATE.md (the tester uses this)
+#   -Record                  count a failure as one attempt in memories/STATE.md (the tester and the fixer use this)
 #   -Base ref -Ci            compare with a branch, as CI does
 # A check that passed does not run again until the code it covers changes.
 # Commands come from .ai-core/checks.json, or are detected from package.json and pyproject.toml.
