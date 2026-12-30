@@ -7,8 +7,8 @@ Last seen: YYYY-MM-DD
 
 ## What happened
 
-[The failed check, blocked review or correction. Quote the developer if it was a correction.]
+[The failed check, CI failure, blocked review or correction. Quote the developer if it was a correction.]
 
 ## Root cause
 
-[Why it happened, not only what was wrong.]
+[Why it happened, not only what was wrong. For a CI failure, also how to catch it locally.]

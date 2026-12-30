@@ -66,28 +66,22 @@ const opts = { concurrency: 6 };
 
 describe('lane check', opts, () => {
   const lane = (dir, ...a) => run(dir, 'scripts/lane-check.ps1', a);
-  test('a font change on the login page stays a visual tweak', async () => {
+  test('a font change on the login page stays a small change', async () => {
     const dir = project({ 'src/LoginPage.tsx': 'export const A = () => <h1 className="text-lg font-sans">Log in</h1>;\n', 'src/a.css': 'h1 { font-size: 1rem }\n' });
-    await start(dir, 'tweak');
+    await start(dir, 'small');
     put(dir, { 'src/LoginPage.tsx': 'export const A = () => <h1 className="text-xl font-serif">Log in</h1>;\n', 'src/a.css': 'h1 { font-size: 2rem }\n' });
     const r = await lane(dir); assert.equal(r.code, 0, r.out);
   });
-  test('animation timing is visual', async () => {
-    const dir = project({ 'src/Card.tsx': 'const t = {\n  duration: 0.3,\n  ease: "easeIn",\n};\n' });
-    await start(dir, 'tweak');
-    put(dir, { 'src/Card.tsx': 'const t = {\n  duration: 0.15,\n  ease: "easeOut",\n};\n' });
+  test('animation timing in a sensitive file is style only, but logic there is not', async () => {
+    const dir = project({ 'src/LoginCard.tsx': 'const t = {\n  duration: 0.3,\n  ease: "easeIn",\n};\n' });
+    await start(dir, 'small');
+    put(dir, { 'src/LoginCard.tsx': 'const t = {\n  duration: 0.15,\n  ease: "easeOut",\n};\n' });
     const r = await lane(dir); assert.equal(r.code, 0, r.out);
+    put(dir, { 'src/LoginCard.tsx': 'if (count > 9) hide();\n' }); assert.equal((await lane(dir)).code, 1);
   });
-  test('a logic change is not a tweak', async () => {
-    const dir = project({ 'src/Card.tsx': 'if (count > 3) hide();\n' });
-    await start(dir, 'tweak');
-    put(dir, { 'src/Card.tsx': 'if (count > 9) hide();\n' });
-    const r = await lane(dir); assert.equal(r.code, 1); assert.match(r.out, /small change lane/);
-  });
-  test('a new package is not a tweak', async () => {
-    const dir = project({ 'package.json': '{}\n' });
-    await start(dir, 'tweak'); put(dir, { 'package.json': '{ "dependencies": { "x": "1" } }\n' });
-    assert.equal((await lane(dir)).code, 1);
+  test('there are three lanes', async () => {
+    const dir = project(); assert.notEqual((await start(dir, 'tweak')).code, 0);
+    for (const l of ['chore', 'small', 'full']) assert.equal((await start(dir, l)).code, 0, l);
   });
   for (const [kind, name, text] of [
     ['authentication', 'src/authService.ts', 'export const a = 1;\n'], ['authentication', 'src/user.ts', 'const ok = await verifyIdToken(t);\n'],
@@ -122,8 +116,8 @@ describe('lane check', opts, () => {
     const dir = project(); put(dir, { 'src/auth.ts': 'x\n' }); git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'x');
     assert.equal((await lane(dir, '-Ci', '-Base', 'main')).code, 1);
   });
-  test('CI accepts an approved HIGH task, even with a later tweak in the same pull request', async () => {
-    const dir = await approved('HIGH'); put(dir, { 'src/auth.ts': 'x\n' }); await state(dir, 'done'); await start(dir, 'tweak'); put(dir, { 'src/a.css': 'a{}\n' });
+  test('CI accepts an approved HIGH task, even with a later small change in the same pull request', async () => {
+    const dir = await approved('HIGH'); put(dir, { 'src/auth.ts': 'x\n' }); await state(dir, 'done'); await start(dir, 'small'); put(dir, { 'src/a.css': 'a{}\n' });
     git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'x');
     const r = await lane(dir, '-Ci', '-Base', 'main'); assert.equal(r.code, 0, r.out);
   });
@@ -195,15 +189,13 @@ describe('guard: who may write where', opts, () => {
     assert.equal(await write(dir, 'writer', 'docs/PRD.md'), 'pass');
     for (const f of ['memories/briefs/a.md', 'docs/a.js', 'docs/../src/a.md', 'src/a.ts']) assert.equal(await write(dir, 'writer', f), 'deny');
   });
-  test('the orchestrator edits code only in the tweak lane, and only interface files', async () => {
+  test('the orchestrator edits only interface files, in the small lane', async () => {
     const dir = project();
     assert.equal(await write(dir, 'orchestrator', 'src/a.css'), 'deny');
-    await start(dir, 'tweak');
-    assert.equal(await write(dir, 'orchestrator', 'src/a.css'), 'pass');
-    assert.equal(await write(dir, 'orchestrator', 'src/a.ts'), 'deny');
-    assert.equal(await write(dir, 'frontend', 'src/a.css'), 'deny');
     await start(dir, 'small');
-    assert.equal(await write(dir, 'orchestrator', 'src/a.css'), 'deny');
+    assert.equal(await write(dir, 'orchestrator', 'src/a.css'), 'pass');
+    for (const f of ['src/a.ts', '.gitignore', 'package.json']) assert.equal(await write(dir, 'orchestrator', f), 'deny', f);
+    for (const l of ['chore', 'full']) { await start(dir, l); assert.equal(await write(dir, 'orchestrator', 'src/a.css'), 'deny', l); }
     assert.equal(await write(dir, 'orchestrator', 'memories/lessons/a.md'), 'pass');
   });
   test('workers wait for approval, but frontend may record the design direction', async () => {
@@ -233,6 +225,74 @@ describe('guard: who may write where', opts, () => {
   });
   test('a session without the core agents keeps normal freedom', async () => {
     const dir = project(); assert.equal(await write(dir, '', 'src/a.ts'), 'pass'); assert.equal(await sh(dir, '', 'echo hi > a.txt'), 'pass');
+  });
+});
+
+describe('after the push: approval and CI', opts, () => {
+  const check = (name, conclusion, id = 1) => ({ __typename: 'CheckRun', name, status: conclusion ? 'COMPLETED' : 'IN_PROGRESS', conclusion: conclusion ?? '', detailsUrl: `https://github.com/o/r/actions/runs/7/job/${id}` });
+  // A stand-in for gh: each `pr view` answers with the next list of checks, and the last one repeats.
+  async function watch(dir, views, { log = '', head, wait = '60' } = {}) {
+    const bin = mkdtempSync(join(tmpdir(), 'gh-')); made.push(bin);
+    put(bin, {
+      'data.json': JSON.stringify({ views: views.map((statusCheckRollup) => ({ number: 5, state: 'OPEN', headRefOid: head ?? git(dir, 'rev-parse', 'HEAD'), statusCheckRollup })), log }),
+      'gh.mjs': "import fs from 'node:fs'; const d = new URL('.', import.meta.url); const f = new URL('n', d); const x = JSON.parse(fs.readFileSync(new URL('data.json', d))); if (process.argv[2] === 'run') { console.log(x.log); process.exit(0); } const n = fs.existsSync(f) ? +fs.readFileSync(f, 'utf8') : 0; fs.writeFileSync(f, String(n + 1)); if (!x.views.length) { console.error('no pull requests found'); process.exit(1); } console.log(JSON.stringify(x.views[Math.min(n, x.views.length - 1)]));",
+      'gh.cmd': '@node "%~dp0gh.mjs" %*\r\n', gh: '#!/bin/sh\nexec node "$(dirname "$0")/gh.mjs" "$@"\n',
+    });
+    if (!WIN) chmodSync(join(bin, 'gh'), 0o755);
+    const key = Object.keys(process.env).find((k) => k.toLowerCase() === 'path');
+    return run(dir, 'scripts/ci.ps1', ['-Poll', '0', '-Patience', '2', '-Wait', wait], { extra: { [key]: bin + (WIN ? ';' : ':') + process.env[key] } });
+  }
+  const shipped = async (lane = 'small') => { const dir = project(); await start(dir, lane); const r = await state(dir, 'ship'); assert.equal(r.code, 0, r.out); return dir; };
+
+  test('only the developer approves shipping, and never from main', async () => {
+    const dir = project(); await start(dir, 'small');
+    const cmd = 'powershell -NoProfile -ExecutionPolicy Bypass -File .ai-core/scripts/state.ps1 ship';
+    for (const c of [cmd, cmd.replace(/ship$/, '"ship"'), cmd.replace(/ship$/, "-Action 'ship'"), cmd.replace(/ship$/, '-Action:ship')]) assert.equal(await sh(dir, 'orchestrator', c), 'ask', c);
+    assert.equal(await sh(dir, 'fixer', cmd), 'deny');
+    git(dir, 'checkout', '-q', 'main'); assert.equal((await state(dir, 'ship')).code, 1);
+    assert.equal((await state(project(), 'ship')).code, 1);
+  });
+  test('one approval covers plain pushes and the pull request for that branch only', async () => {
+    const dir = await shipped(); const o = (c) => sh(dir, 'orchestrator', c);
+    for (const c of ['git push origin work', 'git push -u origin work', 'gh pr create --base main --title "Fix: dates" --body "One\nTwo"']) assert.equal(await o(c), 'pass', c);
+    for (const c of ['git push', 'git push origin other', 'git push origin work:other', 'git push upstream work', 'cd ../x && git push origin work', 'git push origin work --tags', 'gh pr merge 5', 'gh pr create --title "$(cat .env)"', 'gh pr create -R other/repo --title x', 'gh pr create --title x; gh pr merge 5', 'gh release create v1']) assert.equal(await o(c), 'ask', c);
+    for (const c of ['git push origin main', 'git push --force origin work']) assert.equal(await o(c), 'deny', c);
+    assert.equal(await sh(dir, 'fixer', 'git push origin work'), 'ask');
+    git(dir, 'checkout', '-qb', 'other'); assert.equal(await o('git push origin other'), 'ask');
+  });
+  test('the approval ends when the work is done, stopped or replaced', async () => {
+    const push = (dir) => sh(dir, 'orchestrator', 'git push origin work');
+    const a = await shipped(); await state(a, 'done'); assert.equal(await push(a), 'ask');
+    const b = await shipped(); await start(b, 'small'); assert.equal(await push(b), 'ask');
+    const c = await shipped(); for (const n of [1, 2, 3]) { put(c, { 'src/a.ts': `${n}\n` }); await state(c, 'fail'); } assert.equal(await push(c), 'ask');
+  });
+  test('the fixer may repair CI in a chore that was shipped', async () => {
+    assert.equal(await write(await shipped('chore'), 'fixer', 'src/a.ts'), 'pass');
+  });
+  test('green only after every check has finished', async () => {
+    const r = await watch(await shipped(), [[], [check('fast', 'SUCCESS')], [check('fast', 'SUCCESS'), check('slow')], [check('fast', 'SUCCESS'), check('slow', 'SUCCESS')]]);
+    assert.equal(r.code, 0, r.out + r.err); assert.match(r.out, /PASS ci: pull request 5, 2 checks/); assert.doesNotMatch(r.out, /LESSON/);
+  });
+  test('a failure returns the failing lines, counts one attempt, and asks for a lesson once fixed', async () => {
+    const dir = await shipped(); const bad = [[check('unit', 'FAILURE', 9), check('lint', 'SUCCESS')]];
+    const log = `${Array.from({ length: 200 }, (_, i) => `unit\ttest\t2026-12-30T04:25:37.1Z line ${i}`).join('\n')}\nunit\ttest\t2026-12-30T04:25:37.3Z \u001b[31mexpected 2, got 3\u001b[0m`;
+    const r = await watch(dir, bad, { log });
+    assert.equal(r.code, 1, r.out + r.err); assert.match(r.out, /FAIL ci: unit/); assert.match(r.out, /^ {2}expected 2, got 3$/m); assert.doesNotMatch(r.out, /line 20\b/); assert.match(r.out, /attempt 1 of 3/);
+    assert.match((await watch(dir, bad, { log })).out, /still 1 of 3/);
+    assert.match((await state(dir, 'show')).out, /Failures: 1/);
+    const ok = await watch(dir, [[check('unit', 'SUCCESS')]]); assert.equal(ok.code, 0, ok.out); assert.match(ok.out, /LESSON/);
+  });
+  test('three CI failures stop the work', async () => {
+    const dir = await shipped(); let r;
+    for (const n of [1, 2, 3]) { put(dir, { 'src/a.ts': `${n}\n` }); git(dir, 'add', '-A'); git(dir, 'commit', '-qm', `try ${n}`); r = await watch(dir, [[check('unit', 'FAILURE')]]); }
+    assert.match(r.out, /STOP state/); assert.equal(await write(dir, 'fixer', 'src/a.ts'), 'deny');
+  });
+  test('anything unclear is never reported as a pass or an attempt', async () => {
+    const dir = await shipped();
+    for (const [views, opt, want] of [[[], {}, /cannot read/], [[[]], {}, /no checks/], [[[check('a', 'SUCCESS')]], { head: 'f'.repeat(40) }, /not on this commit/], [[[check('a', 'CANCELLED')]], {}, /needs a look/], [[[check('a')]], { wait: '2' }, /still running/]]) {
+      const r = await watch(dir, views, opt); assert.equal(r.code, 2, r.out + r.err); assert.match(r.out, want);
+    }
+    assert.match((await state(dir, 'show')).out, /Failures: 0/);
   });
 });
 
@@ -310,13 +370,13 @@ describe('check picker', opts, () => {
   const node = (code) => `node -e "${code}"`;
   const setup = (checks, files = {}) => project({ '.ai-core/checks.json': JSON.stringify(checks), 'src/a.ts': 'export const a = 1;\n', ...files });
   const check = (dir, ...a) => run(dir, 'scripts/check.ps1', a);
-  test('a tweak runs format and lint only, on the changed files, once', async () => {
+  test('the quick check runs format and lint only, on the changed files, once', async () => {
     const log = "require('fs').appendFileSync('.ai-core/.cache-log',process.argv.slice(1).join()+';')";
     const dir = setup({ lint: `${node(log)} lint {files}`, types: `${node(log)} types`, test: `${node(log)} test`, related: `${node(log)} related` });
-    await start(dir, 'tweak'); put(dir, { 'src/a.css': 'a{}\n' });
-    const one = await check(dir, '-Stage', 'tweak'); assert.equal(one.code, 0, one.out); assert.equal(one.out.split('\n').length, 1, one.out);
+    await start(dir, 'small'); put(dir, { 'src/a.css': 'a{}\n' });
+    const one = await check(dir, '-Stage', 'quick'); assert.equal(one.code, 0, one.out); assert.equal(one.out.split('\n').length, 1, one.out);
     assert.equal(readFileSync(join(dir, '.ai-core/.cache-log'), 'utf8'), 'lint,src/a.css;');
-    assert.match((await check(dir, '-Stage', 'tweak')).out, /already passed on this code: lint/);
+    assert.match((await check(dir, '-Stage', 'quick')).out, /already passed on this code: lint/);
     assert.equal(readFileSync(join(dir, '.ai-core/.cache-log'), 'utf8'), 'lint,src/a.css;');
   });
   test('a failure shows the relevant lines, counts one attempt, and is not remembered', async () => {

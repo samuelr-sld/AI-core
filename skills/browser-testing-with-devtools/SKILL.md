@@ -19,7 +19,7 @@ Use Chrome DevTools MCP to give your agent eyes into the browser. This bridges t
 - Verifying that a fix actually works in the browser
 - Automated UI testing through the agent
 
-**When NOT to use:** Backend-only changes, CLI tools, code that doesn't run in a browser, or a visual tweak (font, colour, spacing, animation timing). For a visual tweak, the developer looking at the result is the check.
+**When NOT to use:** Backend-only changes, CLI tools, code that doesn't run in a browser, or a style-only edit (font, colour, spacing, animation timing). For a style-only edit, the developer looking at the result is the check.
 
 **Desktop apps:** an Electron window can be tested the same way. Start a development build with `--remote-debugging-port` and connect with `--browser-url`. Never ship a build with that port open.
 

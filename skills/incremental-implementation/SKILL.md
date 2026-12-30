@@ -47,11 +47,11 @@ Checks match the size of the change, so a font change never pays for a full test
 
 | Change | While working | Before merge |
 |---|---|---|
-| Visual tweak | Format, lint and house style on the changed files | Full set, once |
+| Style-only edit | Format, lint and house style on the changed files | Full set, once |
 | Small change or bug fix | The above, plus types and related tests | Full set, once |
 | Full lane | The above for each task, plus the full set once before review | Full set, once |
 
-Run `check.ps1 -Stage tweak`, `-Stage task` or `-Stage full` from the project's `.ai-core/scripts/`. Do not run lint, types, tests or the build by hand on top of it. Batch several small tweaks into one check.
+Run `check.ps1 -Stage quick`, `-Stage task` or `-Stage full` from the project's `.ai-core/scripts/`. Do not run lint, types, tests or the build by hand on top of it. Batch several small edits into one check.
 
 ## Slicing Strategies
 
@@ -232,7 +232,7 @@ After each increment:
 ## Red Flags
 
 - More than 100 lines of logic written without running the related tests
-- A full test or build run for a visual tweak
+- A full test or build run for a style-only edit
 - Multiple unrelated changes in a single increment
 - "Let me just quickly add this too" scope expansion
 - Skipping the test/verify step to move faster

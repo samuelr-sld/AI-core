@@ -26,6 +26,7 @@ The plan is already approved, so do not ask again between briefs.
 2. Repeat the steps above for each brief, in order, with one commit each. Stage only the files that brief touched.
 3. After the last brief, the tester runs `check.ps1 -Stage full -Record` once. Then the `reviewer` agent reviews the whole change, on Opus with the `security-auditor` beside it if the risk is HIGH.
 4. Finish with a summary: what was built, tests added, what was not checked, and the review notes.
+5. Follow the orchestrator's Finishing steps: `state.ps1 ship`, the pull request, then `ci.ps1` until it passes or the attempts run out.
 
 ## Stop and ask, in both modes
 

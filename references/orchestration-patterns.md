@@ -8,7 +8,7 @@ The governing rule: **the main session orchestrates. Personas do not invoke othe
 
 ### 1. Direct work
 
-The orchestrator does it alone. Visual tweaks, interviews and lane choice never leave the main session, because loading a second agent costs more than the work.
+The orchestrator does it alone. Style-only edits, interviews and lane choice never leave the main session, because loading a second agent costs more than the work.
 
 ### 2. One agent
 
@@ -55,7 +55,7 @@ Findings come back as written. The orchestrator adds only the decision that is n
 
 ### A. A router that only routes
 
-An agent whose whole job is choosing another agent adds a hop and loses detail. This core's orchestrator earns its place by holding the conversation, running interviews, making tweaks and keeping both checkpoints. If it starts paraphrasing, that is this anti-pattern.
+An agent whose whole job is choosing another agent adds a hop and loses detail. This core's orchestrator earns its place by holding the conversation, running interviews, making style-only edits, watching CI and keeping the checkpoints. If it starts paraphrasing, that is this anti-pattern.
 
 ### B. A persona that calls another persona
 

@@ -75,6 +75,7 @@ const OLD = [
   [/tasks\/(plan|todo)\.md|(?<!memories\/specs\/)\bSPEC(-[\w<>-]+)?\.md|docs\/(ideas|intent|decisions)\//, 'an old artifact path (use memories/)'],
   [/(?<![\w/-])\/(build|spec|plan|test|review|ship|constraints|a11y|webperf|code-simplify)\b(?=[`\s,.)])/, 'an old command name (use core-)'],
   [/\b(code-reviewer|test-engineer|web-performance-auditor)\b/, 'an old agent name'],
+  [/visual tweak|-(Stage|Lane) tweak/i, 'the removed tweak lane (use small, or -Stage quick)'],
   [/WCAG 2\.1/, 'WCAG 2.1 (use 2.2)'],
   [/subtle gradients|Realistic placeholder content|STOP YOUR TURN/i, 'a replaced rule'],
 ];

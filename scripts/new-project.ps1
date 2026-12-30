@@ -15,7 +15,7 @@ function Copy-Script([string]$from, [string]$to) {
     if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
     Copy-Item -LiteralPath $from -Destination $to -Force
 }
-foreach ($f in 'state', 'memory-index', 'lane-check', 'house-style', 'secret-scan', 'authorship', 'check') { Copy-Script "$core/scripts/$f.ps1" "$ai/scripts/$f.ps1" }
+foreach ($f in 'state', 'memory-index', 'lane-check', 'house-style', 'secret-scan', 'authorship', 'check', 'ci') { Copy-Script "$core/scripts/$f.ps1" "$ai/scripts/$f.ps1" }
 Copy-Script "$core/scripts/lib/common.ps1" "$ai/scripts/lib/common.ps1"
 Copy-Script "$core/scripts/floor-guard.mjs" "$ai/scripts/floor-guard.mjs"
 foreach ($h in 'pre-commit', 'commit-msg') { Copy-Script "$core/templates/githooks/$h" "$ai/githooks/$h" }

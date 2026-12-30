@@ -32,8 +32,8 @@ try {
         if ([int]$state.Failures -ge 3) { return 'three attempts failed on this task. Stop, report what was tried, and wait for the developer' }
         if ($agent -in $workers) {
             if ($state.Status -eq 'done' -or -not $state.Lane) { return "no work is started. The orchestrator runs: $stateCmd start -Lane small|full -Feature ""name""" }
-            if ($state.Lane -eq 'tweak') { return 'visual tweaks are made by the orchestrator. For more than that, start the small lane' }
-            if ($state.Lane -eq 'chore') { return 'chores go to the runner. For more than that, start the small lane' }
+            $ciFix = $agent -eq 'fixer' -and $state.Ship # a failed check may need more than the lane allowed
+            if ($state.Lane -eq 'chore' -and -not $ciFix) { return 'chores go to the runner. For more than that, start the small lane' }
             if ($state.Lane -eq 'full') { $why = Get-ApprovalProblem $root $state.Spec $state.Log; if ($why) { return "the plan is not approved: $why" } }
         }
         return ''
@@ -62,20 +62,23 @@ try {
 
         if ($cmd -match '\bgit\b[^;&|]*\s--no-verify\b|\bgit\s+commit\b[^;&|]*\s-\w*n\w*\s' -and $bare -match '--no-verify|\bcommit\b[^;&|]*\s-\w*n\w*(\s|$)') { Deny 'commit hooks are never skipped. Fix what they report' }
         if ($cmd -match '\bgit\b' -and $cmd -match '(?i)co-?authored-by:[^\n]*(claude|anthropic|copilot|codex|gemini)|generated (with|by) \W*(claude|anthropic)|noreply@anthropic\.com') { Deny 'the developer is the only author. Remove the AI credit from the message' }
+        $branch = ''; $head = Join-Path $root '.git/HEAD'
+        if ((Test-Path -LiteralPath $head -PathType Leaf) -and (Read-Text $head) -match 'refs/heads/(.+)') { $branch = $Matches[1].Trim() }
+        # The developer approved this branch once, through state.ps1 ship. Only the plainest commands count.
+        $shipped = -not $isSub -and $branch -and $state.Ship -ceq $branch -and $branch -notin @('main', 'master') -and $state.Status -eq 'in progress' -and [int]$state.Failures -lt 3
         if ($bare -match '\bgit\b[^;&|]*\spush\b') {
-            $branch = ''; $head = Join-Path $root '.git/HEAD'
-            if ((Test-Path -LiteralPath $head -PathType Leaf) -and (Read-Text $head) -match 'refs/heads/(.+)') { $branch = $Matches[1].Trim() }
             $push = [regex]::Match($cmd, '\bpush\b[^;&|\r\n]*').Value
             $named = $push -match '(^|[\s:/+"''])(main|master)(?=$|[\s"''])'
             $bareRef = ($push -replace '\s-\S+', '' -split '\s+' | Where-Object { $_ }).Count -le 2
             if ($named -or ($branch -in @('main', 'master') -and $bareRef)) { Deny 'agents never push to main. Push a branch after the developer approves' }
             if ($push -match '\s(--force|-\w*f\w*)(\s|$)') { Deny 'no force push' }
-            Ask "push to a remote? $cmd"
+            if (-not ($shipped -and $cmd -cmatch "^\s*git push( -u| --set-upstream)? origin $([regex]::Escape($branch))\s*$")) { Ask "push to a remote? $cmd" }
         }
-        if ($bare -match '\bgh\s+(pr\s+(create|merge|comment|review|close)|release|repo\s+(create|delete|edit)|issue\s+(create|comment))|\b(npm|pnpm|yarn)\s+publish\b') { Ask "this publishes outside this machine: $cmd" }
-        if ($cmd -match '/?state\.ps1["'']?\s+(-Action\s+)?(approve|reset)\b') {
-            if ($isSub) { Deny 'only the developer approves a plan or resets attempts, through the orchestrator' }
-            Ask $(if ($cmd -match '\bapprove\b') { "approve this spec and its plan? $cmd" } else { 'allow more attempts on this task?' })
+        $ownPr = $shipped -and $bare -cmatch '^\s*gh pr create( --(base|title|body|draft|fill)( (Q|[\w./-]+))?)*\s*$' -and $cmd -notmatch '[`$\\]'
+        if (-not $ownPr -and $bare -match '\bgh\s+(pr\s+(create|merge|comment|review|close)|release|repo\s+(create|delete|edit)|issue\s+(create|comment))|\b(npm|pnpm|yarn)\s+publish\b') { Ask "this publishes outside this machine: $cmd" }
+        if ($cmd -match '/?state\.ps1["'']?\s+(-Action[\s:]+)?["'']?(approve|reset|ship)\b') {
+            if ($isSub) { Deny 'only the developer approves a plan, a push or more attempts, through the orchestrator' }
+            Ask $(if ($cmd -match '\bapprove\b') { "approve this spec and its plan? $cmd" } elseif ($cmd -match '\bship\b') { "push branch $branch, open its pull request, and push later CI fixes to it without asking again? Merging still asks" } else { 'allow more attempts on this task?' })
         }
         if ($bare -match '\bgit\s+config\b[^;&|]*core\.hooksPath' -or $cmd -match '\bgit\s+config\b[^;&|]*hooksPath') { Ask "this changes the commit hooks: $cmd" }
 
@@ -144,12 +147,12 @@ try {
     if ($agent -eq 'orchestrator' -and -not $isMemory) {
         $lessons = $full -match '(?i)/\.claude/memories/lessons/[^/]+\.md$'
         if (-not $lessons) {
-            if ($state.Lane -ne 'tweak' -or $state.Status -eq 'done') {
+            # Style and interface files only. A whole agent would cost more than the edit.
+            if ($state.Lane -ne 'small' -or $state.Status -eq 'done' -or -not $inside -or -not (Test-VisualPath $path)) {
                 $ready = $state.Status -ne 'done' -and ($state.Lane -eq 'small' -or ($state.Lane -eq 'full' -and -not (Get-ApprovalProblem $root $state.Spec $state.Log)))
                 $first = if ($ready) { 'now' } else { "after: $stateCmd start -Lane small -Feature ""name""" }
                 Deny "the orchestrator does not make this edit itself. Send a small change to the fixer $first. Complex or high-risk work takes the full lane"
             }
-            if (-not $inside -or -not (Test-VisualPath $path)) { Deny "$path is not a style or interface file. Start the small lane and send it to the fixer" }
             $why = Get-WorkProblem; if ($why) { Deny $why }
         }
     }

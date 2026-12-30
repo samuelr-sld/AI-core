@@ -31,7 +31,7 @@ Read this before writing code. Do not weaken it to make a change pass.
 |---|---|---|---|
 | House style | Zero broken rules | `house-style.ps1` | end of turn, commit, CI |
 | Lane | Sensitive changes only in the full lane | `lane-check.ps1` | end of turn, CI |
-| Format and lint | Zero errors on changed files | `check.ps1 -Stage tweak` | end of turn |
+| Format and lint | Zero errors on changed files | `check.ps1 -Stage quick` | end of turn |
 | Types and related tests | Zero errors | `check.ps1 -Stage task` | task end |
 | Floor | Nothing above is lowered | `floor-guard.mjs` | task end, CI |
 | Secrets | None found | `secret-scan.ps1` | commit, CI |

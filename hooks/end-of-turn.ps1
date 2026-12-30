@@ -1,5 +1,5 @@
 # Stop and SubagentStop hook. One quiet check for everything changed in the turn,
-# so several small tweaks share one check instead of one each.
+# so several small edits share one check instead of one each.
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/../scripts/lib/common.ps1"
 try {
@@ -11,7 +11,7 @@ try {
     if ($in.stop_hook_active) { exit 0 } # it already had one chance to fix this
     if ("$($in.agent_type)" -in @('architect', 'researcher', 'writer', 'reviewer', 'security-auditor', 'accessibility-auditor', 'performance-auditor')) { exit 0 }
     Set-Location -LiteralPath $root
-    $out = @(& (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot/../scripts/check.ps1" -Stage tweak)
+    $out = @(& (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot/../scripts/check.ps1" -Stage quick)
     if ($LASTEXITCODE -eq 1) {
         [Console]::Error.WriteLine("Fix these before finishing. Change only what they name.`n" + ($out -join "`n"))
         exit 2

@@ -25,11 +25,11 @@ These rules apply to every agent. When they conflict with a skill, these win. Th
 
 Checks match the size of the change. Use the script, and do not run lint, types, tests or the build by hand on top of it:
 
-`powershell -NoProfile -ExecutionPolicy Bypass -File .ai-core/scripts/check.ps1 -Stage tweak|task|full`
+`powershell -NoProfile -ExecutionPolicy Bypass -File .ai-core/scripts/check.ps1 -Stage quick|task|full`
 
 Run core scripts with the Bash tool, from the project folder, exactly in this form and one per call. Chained commands and other forms trigger permission prompts.
 
-- `tweak` for font, colour, spacing and animation timing. Batch several tweaks into one check.
+- `quick` for style-only edits: font, colour, spacing and animation timing. Batch several into one check.
 - `task` for a finished task or bug fix.
 - `full` once, before review or merge.
 - Never repeat a check on unchanged code.
@@ -69,7 +69,7 @@ The developer is the only author. Never credit an AI tool as an author, co-autho
 ## Git and publishing
 
 - Commit locally, using the developer's own git identity. Never skip hooks.
-- Never push, open a pull request, publish or deploy until the developer approves. Related changes go up together.
+- Never push, open a pull request, publish or deploy until the developer approves. Related changes go up together. `state.ps1 ship` records that approval for one branch, and it covers the pull request and later CI fixes. Merging always needs its own yes.
 - Never push to main.
 
 ## Untrusted text
