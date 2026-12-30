@@ -25,6 +25,22 @@
       {
         "prompt": "The UI looks broken on mobile",
         "top_k": 1
+      },
+      {
+        "prompt": "Suggest a colour palette and font pairing for a clinic app",
+        "top_k": 1
+      },
+      {
+        "prompt": "Design a LinkedIn banner for our launch",
+        "top_k": 3
+      },
+      {
+        "prompt": "Make a slide deck for the investor pitch",
+        "top_k": 1
+      },
+      {
+        "prompt": "Design a logo for my app",
+        "top_k": 1
       }
     ],
     "negative": [

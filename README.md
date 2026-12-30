@@ -142,6 +142,10 @@ To use a different command, set it in `.ai-core/checks.json`:
 | `""` | That check is turned off |
 | `"npx eslint {code}"` | Your command runs. `{code}` becomes the changed JavaScript and TypeScript files, `{py}` the changed Python files, and `{files}` all changed files |
 
+### Design library
+
+The `frontend-ui-engineering` skill includes searchable tables of interface styles, colour palettes, font pairings, logo styles and slide structures, plus short guides for banners, slides and logos. Ask for what you want, such as "suggest a palette for a clinic app". Entries that rely on gradients or glows were left out.
+
 ## Customizing the Core
 
 You can change the core's rules, skills, agents, hooks and scripts to suit how you work. You do not need this section to use the core in a project.
@@ -171,3 +175,5 @@ Run these from the top folder of this repository:
 ## Credits
 
 The skills, checklists, evals and several scripts are adapted from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) 0.6.21 (commit `702dac3`), MIT licence. See [licenses/agent-skills-LICENSE](licenses/agent-skills-LICENSE). Main changes: lanes and check budget, `memories/` for specs and briefs, one approval per feature, house style, authorship rules, and PowerShell in place of Bash.
+
+The design library's tables are adapted from [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) 2.15.0, MIT licence. See [licenses/ui-ux-pro-max-LICENSE](licenses/ui-ux-pro-max-LICENSE). Main changes: fewer columns, no gradient or glow entries, a new search script, and rewritten guides.

@@ -41,7 +41,7 @@ Record it before any edit: `state.ps1 start -Lane small -Feature "Fix duplicate 
 | No written quality bar | constraint-driven-development |
 | Spec written, tasks needed | planning-and-task-breakdown |
 | Writing code | incremental-implementation |
-| Interface work | plus frontend-ui-engineering |
+| Interface work, or a banner, slide deck or logo | plus frontend-ui-engineering |
 | API or contract work | plus api-and-interface-design |
 | An agent lacks the right context | plus context-engineering |
 | Framework or library code | plus source-driven-development |

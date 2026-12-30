@@ -1,0 +1,26 @@
+Formula name,Keywords,Components,Use case,Example template,Slide type
+AIDA,"aida, attention, interest, desire, action",Attention to Interest to Desire to Action,Lead-gen CTAs general persuasion,{Attention hook} to {Interesting detail} to {Desirable outcome} to {Action step},CTA slides
+PAS,"pas, problem, agitation, solution, dan kennedy",Problem to Agitate to Solution,Sales pages problem slides most reliable,You're struggling with {problem}. It's costing you {agitation}. {Solution} fixes this.,Problem slides
+4Ps,"4ps, promise, picture, proof, push, ray edwards",Promise to Picture to Proof to Push,Home pages lead-gen,{Promise benefit} to {Picture future state} to {Proof it works} to {Push to act},Solution slides
+Before-After-Bridge,"bab, before, after, bridge, transformation",Before to After to Bridge,Transformation case studies,Before: {old state}. After: {new state}. Bridge: {how to get there},Before/after slides
+QUEST,"quest, qualify, understand, educate, stimulate, transition",Qualify to Understand to Educate to Stimulate to Transition,Matching solution to prospect,{Qualify audience} to {Show understanding} to {Educate on solution} to {Stimulate desire} to {Transition to CTA},Educational slides
+Star-Story-Solution,"star, story, solution, narrative",Star to Story to Solution,Personality brands info products,{Introduce character} to {Tell their struggle} to {Reveal their solution},Case study slides
+Feature-Advantage-Benefit,"fab, feature, advantage, benefit",Feature to Advantage to Benefit,Feature explanations product slides,{Feature name}: {What it does} to {Why that matters} to {How it helps you},Feature slides
+What If,"what if, imagination, possibility, hook",What if + Possibility,Opening hooks vision slides,What if you could {desirable outcome} without {common obstacle}?,Title problem slides
+How To,"how to, tutorial, guide, instruction",How to + Specific outcome,Educational actionable content,How to {achieve specific result} in {timeframe or steps},Educational slides
+Number List,"number, list, reasons, ways, tips",Number + Topic + Promise,Scannable benefit lists,{Number} {Ways/Reasons/Tips} to {achieve outcome},Feature summary slides
+Question Hook,"question, hook, curiosity, engagement",Question that implies answer,Opening engagement slides,{Question that reader answers yes to}? Here's how.,Opening slides
+Proof Stack,"proof, evidence, credibility, stats",Stat to Source to Implication,Building credibility trust,{Impressive stat} (Source: {credible source}). This means {implication for audience}.,Traction proof slides
+Future Pacing,"future, vision, imagine, picture this",Imagine + Future state,Vision and aspiration slides,Imagine: {desirable future scenario}. That's what {solution} delivers.,Solution CTA slides
+Social Proof,"social proof, testimonial, customers, trust",Who + Result + Quote,Credibility through others,{Customer name} increased {metric} by {amount}. '{Quote about experience}',Testimonial slides
+Scarcity Urgency,"scarcity, urgency, limited, deadline, fomo",Limited + Deadline + Consequence,Driving action urgency,Only {quantity} available. Offer ends {date}. {Consequence of missing out}.,CTA closing slides
+Cost of Inaction,"cost, inaction, consequence, loss",Current cost + Future cost + Comparison,Motivating change,Every {timeframe} without {solution} costs you {quantified loss}. That's {larger number} per year.,Problem agitation slides
+Simple Benefit,"benefit, value, outcome, result",You get + Specific benefit,Clear value communication,{Solution}: You get {specific tangible benefit}.,Any slide
+Objection Preempt,"objection, concern, but, however, faq",Objection + Response + Proof,Handling concerns proactively,"You might think {objection}. Actually, {counter with proof}.",FAQ objection slides
+Comparison Frame,"comparison, versus, than, better, alternative",Us vs Them + Specific difference,Competitive positioning,{Competitor approach}: {limitation}. {Our approach}: {advantage}.,Comparison slides
+Pain-Claim-Gain,"pcg, pain, claim, gain",Pain point to Bold claim to Specific gain,Concise value proposition,{Pain point}? {Bold claim about solution}. Result: {specific gain}.,Problem/solution slides
+One Thing,"one thing, single, focus, key",The one thing + Why it matters,Focus and clarity,The #1 thing {audience} needs to {outcome} is {one thing}.,Key message slides
+Riddle Open,"riddle, mystery, puzzle, question",Mystery + Reveal + Implication,Engagement through curiosity,{Intriguing mystery or paradox}. The answer: {reveal}. For you: {implication}.,Opening slides
+Hero Journey,"hero, journey, transformation, story",Ordinary to Call to Challenge to Triumph,Narrative structure,{Character in ordinary world} to {Discovers challenge} to {Overcomes with solution} to {Achieves transformation},Full deck structure
+Value Stack,"value, stack, bundle, worth",Component + Value to Total value,Justifying price/investment,{Item 1} (Worth ${X}) + {Item 2} (Worth ${Y}) + ... = Total value ${Z}. Your investment: ${actual price}.,Pricing offer slides
+Power Statement,"power, statement, bold, declaration",Bold declaration + Supporting fact,Authority and confidence,{Bold declaration}. {Supporting evidence or fact}.,Key message slides

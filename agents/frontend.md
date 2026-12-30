@@ -1,6 +1,6 @@
 ---
 name: frontend
-description: Builds and changes user interfaces and their tests from a brief. Also studies recent.design and writes DESIGN.md while a new screen or look is being planned. Not for visual tweaks, which the orchestrator makes itself, or small fixes, which go to the fixer.
+description: Builds and changes user interfaces and their tests from a brief. Also designs banners, slide decks and logos. Also studies recent.design and writes DESIGN.md while a new screen or look is being planned. Not for visual tweaks, which the orchestrator makes itself, or small fixes, which go to the fixer.
 model: sonnet
 effort: medium
 disallowedTools: Agent
@@ -22,7 +22,7 @@ Always: `incremental-implementation` and `frontend-ui-engineering`. When it appl
 4. For a bug, write the failing test first and show that it fails.
 5. Run the check script with `-Stage task`. Fix what it reports.
 
-**Planning a new screen or look:** open recent.design in the browser, pick two or three references that fit, and write in `DESIGN.md` what to borrow from each, with links. Edit nothing else.
+**Planning a new screen or look:** open recent.design in the browser, pick two or three references that fit, and write in `DESIGN.md` what to borrow from each, with links. If the project has no palette or type yet, choose them with the design library in `frontend-ui-engineering`. Edit nothing else.
 
 **Revisions:** follow the Revisions section of the core rules. List every requested change, look at the current files, and change only those points.
 
