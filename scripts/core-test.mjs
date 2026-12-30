@@ -3,7 +3,7 @@
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync, execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, chmodSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, chmodSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -263,6 +263,16 @@ describe('guard: commands', opts, () => {
 });
 
 describe('house style, secrets and authorship', opts, () => {
+  test('the CI text checks run on a pull request and catch an AI credit', async () => {
+    const step = readFileSync(join(CORE, '.github/workflows/checks.yml'), 'utf8').replaceAll('\r\n', '\n').match(/name: Authorship, em dashes and secrets\n[\s\S]*?run: \|\n((?: {10}.*\n)+)/)[1];
+    const dir = project(); cpSync(join(CORE, 'scripts'), join(dir, 'scripts'), { recursive: true });
+    git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'scripts'); git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+    put(dir, { '.git/step.ps1': step, 'docs/a.md': 'One\n' }); git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'docs: add a page');
+    const ci = (ref) => run(dir, '.git/step.ps1', [], { from: dir, extra: { GITHUB_BASE_REF: ref } });
+    for (const ref of ['main', '']) { const r = await ci(ref); assert.equal(r.code, 0, r.out + r.err); assert.match(r.out, /PASS authorship[\s\S]*PASS house-style[\s\S]*PASS secrets/); }
+    git(dir, 'commit', '-q', '--allow-empty', '-m', `docs: x\n\nCo-authored-by: ${BOT} <a@example.com>`);
+    const bad = await ci('main'); assert.equal(bad.code, 1); assert.match(bad.out, /FAIL authorship/);
+  });
   const style = async (name, text) => { const dir = project(); put(dir, { [name]: text }); return run(dir, 'scripts/house-style.ps1'); };
   for (const [rule, name, text] of [
     ['em dash', 'docs/a.md', `One ${DASH} two\n`], ['lorem ipsum', 'src/a.tsx', '<p>Lorem ipsum dolor</p>\n'],

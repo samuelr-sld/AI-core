@@ -127,7 +127,7 @@ Setting up a project adds the files below. They fill up as you work, so each new
 | `memories/decisions/` | Records what was chosen and why, so settled questions stay settled | Architect |
 | `memories/lessons/` | Records each mistake and the rule that prevents it. A lesson that comes up twice is suggested as a permanent rule | Orchestrator |
 | `CONSTRAINTS.md` | Sets the quality bar. Agents may not lower it to make a change pass | You, through `/core-constraints` |
-| `DESIGN.md` | Sets the look: type, colour, spacing and motion. Added when the first new screen is planned | Frontend |
+| `DESIGN.md` | Sets the look: type, colour, spacing and motion, plus the interface and motion non-negotiables. Added when the first new screen is planned | Frontend |
 | `.ai-core/` | Holds the project's own copy of the check scripts, commit hooks and templates | `new-project.ps1 -Update` |
 
 ### Choosing your project's checks
@@ -141,6 +141,10 @@ To use a different command, set it in `.ai-core/checks.json`:
 | `null` | The core finds the command itself |
 | `""` | That check is turned off |
 | `"npx eslint {code}"` | Your command runs. `{code}` becomes the changed JavaScript and TypeScript files, `{py}` the changed Python files, and `{files}` all changed files |
+
+### Design library
+
+The `frontend-ui-engineering` skill includes searchable tables of interface styles, colour palettes, font pairings, logo styles and slide structures, plus short guides for banners, slides and logos. Ask for what you want, such as "suggest a palette for a clinic app". Entries that rely on gradients or glows were left out.
 
 ## Customizing the Core
 
@@ -171,3 +175,5 @@ Run these from the top folder of this repository:
 ## Credits
 
 The skills, checklists, evals and several scripts are adapted from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) 0.6.21 (commit `702dac3`), MIT licence. See [licenses/agent-skills-LICENSE](licenses/agent-skills-LICENSE). Main changes: lanes and check budget, `memories/` for specs and briefs, one approval per feature, house style, authorship rules, and PowerShell in place of Bash.
+
+The design library's tables are adapted from [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) 2.15.0, MIT licence. See [licenses/ui-ux-pro-max-LICENSE](licenses/ui-ux-pro-max-LICENSE). Main changes: fewer columns, no gradient or glow entries, a new search script, and rewritten guides.

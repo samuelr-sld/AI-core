@@ -23,11 +23,11 @@ jobs:
       - run: node scripts/validate-reference-links.js
       - run: node scripts/sync-shared-references.js --check
       - run: node scripts/run-evals.js --min-rank1 95
-      - run: node --test scripts/lib/skill-lint-test.js scripts/run-evals-test.js scripts/sync-shared-references-test.js scripts/validate-reference-links-test.js scripts/floor-guard-reference-test.js scripts/quality-gate-test.js
+      - run: node --test scripts/lib/skill-lint-test.js scripts/run-evals-test.js scripts/sync-shared-references-test.js scripts/validate-reference-links-test.js scripts/floor-guard-reference-test.js scripts/quality-gate-test.js scripts/design-library-test.js
       - name: Authorship, em dashes and secrets
         shell: pwsh
         run: |
-          $base = if ($env:GITHUB_BASE_REF) { @('-Base', "origin/$env:GITHUB_BASE_REF") } else { @() }
+          $base = if ($env:GITHUB_BASE_REF) { @{ Base = "origin/$env:GITHUB_BASE_REF" } } else { @{} }
           ./scripts/authorship.ps1 @base; if ($LASTEXITCODE) { exit 1 }
           ./scripts/house-style.ps1 -All -TextOnly; if ($LASTEXITCODE) { exit 1 }
           ./scripts/secret-scan.ps1 -All; if ($LASTEXITCODE) { exit 1 }
