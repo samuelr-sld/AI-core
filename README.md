@@ -127,7 +127,7 @@ Setting up a project adds the files below. They fill up as you work, so each new
 | `memories/decisions/` | Records what was chosen and why, so settled questions stay settled | Architect |
 | `memories/lessons/` | Records each mistake and the rule that prevents it. A lesson that comes up twice is suggested as a permanent rule | Orchestrator |
 | `CONSTRAINTS.md` | Sets the quality bar. Agents may not lower it to make a change pass | You, through `/core-constraints` |
-| `DESIGN.md` | Sets the look: type, colour, spacing and motion. Added when the first new screen is planned | Frontend |
+| `DESIGN.md` | Sets the look: type, colour, spacing and motion, plus the interface and motion non-negotiables. Added when the first new screen is planned | Frontend |
 | `.ai-core/` | Holds the project's own copy of the check scripts, commit hooks and templates | `new-project.ps1 -Update` |
 
 ### Choosing your project's checks

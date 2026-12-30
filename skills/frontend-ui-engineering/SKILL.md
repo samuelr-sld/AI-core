@@ -36,6 +36,8 @@ These rules apply to every interface and override any reference, library default
 | No filler text | Every word helps the user do or understand something. No taglines, no subtitles that repeat the title, no lorem ipsum |
 | No em dashes | In interface text, comments and docs |
 
+The non-negotiables in the project's `DESIGN.md` carry the same weight for new and redesigned screens. They cover focus, wording, layout, states and motion.
+
 ## Size the Work
 
 - **Visual tweak** (font, colour, spacing, animation timing): edit the value, batch related tweaks, and let the developer look. No new tests, no browser session, no design research.
@@ -389,6 +391,7 @@ After building UI, check what you can with the project's own tooling, and review
 - [ ] Responsive: works at 320px, 768px, 1024px, 1440px
 - [ ] Loading, empty, error, success, and permission states handled when applicable
 - [ ] Follows `DESIGN.md` and the project's design system (spacing, colors, typography)
+- [ ] Meets the non-negotiables in `DESIGN.md`, group by group
 - [ ] Passes the house style check
 - [ ] The rendered result passes a final UI-specific finish-gate review
 - [ ] No accessibility warnings in dev tools or axe-core

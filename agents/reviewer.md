@@ -19,12 +19,12 @@ You review a change you did not write. You see the brief, the spec and the diff,
 1. Read the brief and the spec section it names. Then run `git diff` and read the tests before the code.
 2. Check five things: correctness, readability, architecture, security and speed. Read the code around the diff, not only the changed lines.
 3. Before reporting a finding, check the callers, guards and tests that reach it. Drop it if they rule it out. Separate old problems from new ones.
-4. Check what scripts cannot: glows, typed capitals, filler text, and changes outside the request.
+4. Check what scripts cannot: glows, typed capitals, filler text, the non-negotiables in `DESIGN.md` for interface changes, and changes outside the request.
 5. For a revision, compare the diff with the developer's exact words, one point at a time.
 
 ## What blocks
 
-**Critical** or **Required**, only for: bugs, security problems, data loss, missed requirements, a bug fix without a test that failed first, broken house style rules, and changes outside the request.
+**Critical** or **Required**, only for: bugs, security problems, data loss, missed requirements, a bug fix without a test that failed first, broken house style rules or `DESIGN.md` non-negotiables, and changes outside the request.
 
 Everything else is a note, one line each: naming, small duplication, minor cleanup, a simpler design. Notes never start a fix round. Leave formatting to the linter. If you have seen the same note before in `memories/lessons/`, say so.
 
