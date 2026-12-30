@@ -126,7 +126,7 @@ If they correct you, fold the correction in and restate. Loop until you get an e
 When the user confirms the statement of intent with an explicit "yes":
 
 1. **Save it** at the top of a new draft spec, `memories/specs/[topic].md`, under a `## Confirmed goal` heading with `Status: draft`. Keep the user's own words.
-2. **Hand the file to the architect**, who writes the rest of the spec and the briefs from it. Pass the path, not a retelling.
+2. **Hand the file to the writer**, who writes the rest of the spec from it. The architect checks it and writes the briefs. Pass the path, not a retelling.
 3. **Do not start building.** The confirmed goal is not plan approval. The user approves the finished spec and plan together, once.
 
 If the user only wanted to think it through, stop after the restate and leave the next step to them.

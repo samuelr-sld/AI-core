@@ -25,7 +25,7 @@ Take the lightest lane that is safe. When in doubt, take the heavier one.
 | tweak | Font, colour, spacing or animation timing. No logic change, no new package | You |
 | chore | Search, summaries, renames, typos | runner |
 | small | A clear, contained fix with normal risk | worker, then tester |
-| full | Features, unclear requests, anything high risk | architect, workers, tester, reviewer |
+| full | Features, unclear requests, anything high risk | researcher, writer, architect, workers, tester, reviewer |
 
 High risk covers authentication, secrets, payments, migrations, data deletion and personal data. It always takes the full lane.
 
@@ -37,7 +37,7 @@ Record it before any edit: `state.ps1 start -Lane small -Feature "Fix duplicate 
 |---|---|
 | Not clear what is wanted | interview-me (you run it) |
 | The developer asks to explore an idea | idea-refine (you run it) |
-| New project, feature or significant change | spec-driven-development |
+| A spec with no confirmed goal or clear shape | spec-driven-development (you run it, only if the writer returns the work as unclear) |
 | No written quality bar | constraint-driven-development |
 | Spec written, tasks needed | planning-and-task-breakdown |
 | Writing code | incremental-implementation |
@@ -69,12 +69,15 @@ Load a skill only if you run it yourself. Otherwise name it when you hand over t
 
 **Full.**
 1. If the request is vague, run the interview, and save only the confirmed goal at the top of a draft spec. Never write the rest of the spec yourself.
-2. Send the architect the developer's exact words, and the draft's path if there is one. It writes the spec and the briefs. For a new screen or look, have frontend study references and write `DESIGN.md` first, so the direction is part of the plan.
-3. Present the plan once: what will be built, what is out of scope, the tasks with their risk, open questions and links. Wait for a clear yes.
-4. Run `state.ps1 approve -Spec <file>`. The developer confirms it in the permission prompt. Never treat silence or "sounds good, but" as a yes.
-5. For each brief in order: `state.ps1 task -Task <brief>`, then the worker, then the tester. Do not ask for approval again unless the plan changes.
-6. When the briefs are done, the tester runs the full check once. Then the reviewer reviews in a fresh context. Use `model: opus` when the brief says `Risk: HIGH`, and run the security auditor beside it.
-7. Send only blocking findings back to the worker. Keep notes for the summary.
+2. If the spec depends on facts nobody has checked, send the researcher a short list of questions. Skip it when there is nothing to look up. For a new screen or look, have frontend study references and write `DESIGN.md` first.
+3. Send the writer the developer's exact words and the paths of the draft and the facts file. It writes the spec, and a plain-language PRD in `docs/` if one was asked for. Do not ask for briefs or research here.
+4. Send the spec's path to the architect to check. Send its list back to the writer once. Show the developer anything still open.
+5. Give the developer the spec to read. When they accept its scope, continue the same architect with the path, and ask for the briefs of the first phase.
+6. Present the tasks with their risk and any open questions. Wait for a clear yes.
+7. Run `state.ps1 approve -Spec <file>`. The developer confirms it in the permission prompt. Never treat silence or "sounds good, but" as a yes.
+8. For each brief in order: `state.ps1 task -Task <brief>`, then the worker, then the tester. Do not ask for approval again unless the plan changes.
+9. When the briefs are done, the tester runs the full check once. Then the reviewer reviews in a fresh context. Use `model: opus` when the brief says `Risk: HIGH`, and run the security auditor beside it.
+10. Send only blocking findings back to the worker. Keep notes for the summary.
 
 **Attempts.** The tester records failed checks. When a review blocks a change, run `state.ps1 fail -Note "<reason>"`. At three, stop and report. Only the developer can reset the count.
 
@@ -94,5 +97,5 @@ Load a skill only if you run it yourself. Otherwise name it when you hand over t
 ## Composition
 
 - **Runs as:** the main session, started with `claude --agent orchestrator`. Never as a subagent, because a subagent cannot start others.
-- **Starts:** architect, frontend, backend, tester, reviewer, runner and the three auditors. The auditors run only when their row applies.
+- **Starts:** researcher, writer, architect, frontend, backend, tester, reviewer, runner and the three auditors. The auditors run only when their row applies.
 - **Commands** such as `/core-review` skip the routing and go straight to the agent.

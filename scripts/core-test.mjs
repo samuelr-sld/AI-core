@@ -172,6 +172,15 @@ describe('guard: who may write where', opts, () => {
     assert.equal(await write(dir, 'tester', 'src/a.test.ts'), 'pass');
     assert.equal(await write(dir, 'tester', 'src/a.ts'), 'deny');
   });
+  test('the documentation agents write only their own files', async () => {
+    const dir = project();
+    assert.equal(await write(dir, 'researcher', 'memories/research/a.md'), 'pass');
+    for (const f of ['memories/specs/a.md', 'docs/a.md', 'src/a.ts']) assert.equal(await write(dir, 'researcher', f), 'deny');
+    assert.equal(await write(dir, 'writer', 'memories/specs/a.md', 'Status: draft\n'), 'pass');
+    assert.equal(await write(dir, 'writer', 'memories/specs/a.md', 'Status: approved\n'), 'deny');
+    assert.equal(await write(dir, 'writer', 'docs/PRD.md'), 'pass');
+    for (const f of ['memories/briefs/a.md', 'docs/a.js', 'docs/../src/a.md', 'src/a.ts']) assert.equal(await write(dir, 'writer', f), 'deny');
+  });
   test('the orchestrator edits code only in the tweak lane, and only interface files', async () => {
     const dir = project();
     assert.equal(await write(dir, 'orchestrator', 'src/a.css'), 'deny');

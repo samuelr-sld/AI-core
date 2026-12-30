@@ -29,7 +29,7 @@ Use this only when the developer asks to explore an idea. It is an interactive d
 
 ## Output
 
-The final output is a markdown one-pager. After the developer confirms, save it as a draft spec at `memories/specs/[idea-name].md` with `Status: draft`, so the architect can build on it. It contains:
+The final output is a markdown one-pager. After the developer confirms, save it as a draft spec at `memories/specs/[idea-name].md` with `Status: draft`, so the writer can build on it. It contains:
 - Problem Statement
 - Recommended Direction
 - Key Assumptions

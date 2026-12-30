@@ -139,6 +139,8 @@ try {
     $isMemory = $inside -and $path -match '(?i)^memories/'
     if ($agent -in $readOnly) { Deny "$agent is read-only. Return the finding in the report" }
     if ($agent -eq 'architect' -and -not ($isMemory -or ($inside -and $path -match '^(DESIGN|CONSTRAINTS)\.md$'))) { Deny 'the architect writes only in memories/, DESIGN.md and CONSTRAINTS.md' }
+    if ($agent -eq 'researcher' -and -not ($inside -and $path -match '(?i)^memories/research/[^/]+\.md$')) { Deny 'the researcher writes only in memories/research/' }
+    if ($agent -eq 'writer' -and -not ($inside -and $path -match '(?i)^(memories/specs/[^/]+|docs/.+)\.md$')) { Deny 'the writer writes only specs in memories/specs/ and Markdown in docs/' }
     if ($agent -eq 'orchestrator' -and -not $isMemory) {
         $lessons = $full -match '(?i)/\.claude/memories/lessons/[^/]+\.md$'
         if (-not $lessons) {

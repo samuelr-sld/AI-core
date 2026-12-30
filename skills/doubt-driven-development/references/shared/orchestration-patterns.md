@@ -21,10 +21,10 @@ Use it when the work is one perspective on one thing. Commands such as `/core-re
 ### 3. Pipeline through files
 
 ```
-architect → memories/specs + memories/briefs → worker → tester → reviewer
+researcher → memories/research → writer → memories/specs → architect → memories/briefs → worker → tester → reviewer
 ```
 
-Each agent gets a path, reads the file and does its part. Nobody retells the content, so nothing is lost on the way. The developer approves the plan before the first worker starts.
+Each agent gets a path, reads the file and does its part. Nobody retells the content, so nothing is lost on the way. The developer approves the plan before the first worker starts. Raw web pages stay with the researcher, on the cheapest model. The researcher is skipped when there is nothing to look up.
 
 ### 4. Parallel fan-out with merge
 
