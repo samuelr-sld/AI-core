@@ -27,7 +27,7 @@ jobs:
       - name: Authorship, em dashes and secrets
         shell: pwsh
         run: |
-          $base = if ($env:GITHUB_BASE_REF) { @('-Base', "origin/$env:GITHUB_BASE_REF") } else { @() }
+          $base = if ($env:GITHUB_BASE_REF) { @{ Base = "origin/$env:GITHUB_BASE_REF" } } else { @{} }
           ./scripts/authorship.ps1 @base; if ($LASTEXITCODE) { exit 1 }
           ./scripts/house-style.ps1 -All -TextOnly; if ($LASTEXITCODE) { exit 1 }
           ./scripts/secret-scan.ps1 -All; if ($LASTEXITCODE) { exit 1 }
